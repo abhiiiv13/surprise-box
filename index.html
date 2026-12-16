@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Surprise Box</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap">
+
+<!-- ============ EDIT THIS BLOCK (see SETUP.md) ============ -->
+<script>
+window.CFG={
+  payLink:'https://razorpay.me/@abhishekverma6134',
+  admin:'',                       // your Google email: you get the Approve panel
+  firebase:{apiKey:'',authDomain:'',projectId:'',appId:''}
+};
+</script>
+<!-- ======================================================== -->
+
 <style>
-/* Layout: hero on top, then builder = form accordion (left) + sticky phone that plays the surprise live (right). */
+/* Layout: header + hero with occasion chips, pricing, builder (form + sticky phone preview), my wishes, admin. */
 :root{
   --bg:#FFF5EA; --ink:#2B1631; --muted:#7C6679; --card:#FFFFFF; --line:#F1DCCB;
   --accent:#E5345B; --accent-ink:#FFFFFF; --warm:#FF8A4C; --sky:#DDEBFF; --field:#FFFBF6;
@@ -23,24 +33,42 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 .wrap{max-width:1080px;margin:0 auto}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--warm);outline-offset:2px}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
 .brand{font-family:var(--display);font-weight:800;font-size:1.25rem;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
 .brand i{width:22px;height:22px;border-radius:7px;background:var(--accent);display:inline-block;position:relative}
 .brand i::after{content:"";position:absolute;left:50%;top:-4px;width:10px;height:6px;border-radius:6px 6px 0 0;background:var(--warm);transform:translateX(-50%)}
-.navlink{font-weight:600;color:var(--accent);text-decoration:none}
-.hero{padding:34px 0 40px;max-width:720px}
-.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.3rem,7vw,4rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance}
+.auth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{background:var(--sky);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700}
+.pill.pro{background:#D8F5E4;color:#0B5B2E}
+.link{background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer;padding:6px 4px;text-decoration:none}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:13px 22px;border-radius:999px;border:0;cursor:pointer}
+.cta.sm{padding:9px 16px;font-size:.92rem}
+.cta.ghost{background:var(--sky);color:var(--ink)}
+.cta[disabled]{opacity:.6;cursor:wait}
+.banner{background:#FFF1C9;color:#5A4200;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:.92rem}
+.banner[hidden]{display:none}
+.hero{padding:26px 0 18px;max-width:760px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,3.8rem);line-height:1.03;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent)}
-.hero p{font-size:1.1rem;color:var(--muted);margin:0 0 24px;max-width:56ch}
-.cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px;border:0;cursor:pointer}
-.cta.ghost{background:var(--sky);color:var(--ink);margin-left:8px}
-.ticks{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.9rem;font-weight:500}
-.ticks span::before{content:"✓ ";color:var(--accent);font-weight:700}
-
-.builder{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding-bottom:56px}
-.builder h2{font-family:var(--display);font-size:clamp(1.7rem,4vw,2.3rem);letter-spacing:-.02em;margin:0 0 6px}
-.lead{color:var(--muted);margin:0 0 20px}
-.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-bottom:16px}
+.hero p{font-size:1.08rem;color:var(--muted);margin:0 0 18px;max-width:58ch}
+.occs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.occ{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.94rem}
+.occ i{width:10px;height:10px;border-radius:50%}
+.occ:hover{border-color:var(--accent)}
+.occ[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2.h{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+section.blk{padding:34px 0 8px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px;align-content:start;position:relative}
+.plan.best{border-color:var(--accent)}
+.plan .tag{position:absolute;top:-11px;right:14px;background:var(--accent);color:#fff;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.plan h3{margin:0;font-family:var(--display);font-size:1.1rem}
+.plan .price{font-family:var(--display);font-weight:800;font-size:2.2rem;letter-spacing:-.02em}
+.plan .price small{font-size:.9rem;font-weight:600;color:var(--muted)}
+.plan ul{margin:0 0 6px;padding-left:18px;color:var(--muted);font-size:.92rem}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding:34px 0 56px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-bottom:14px}
 details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
 details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
 details.sec>summary::-webkit-details-marker{display:none}
@@ -52,6 +80,7 @@ details[open] .chev{transform:rotate(180deg)}
 .body{padding:2px 16px 18px;display:grid;gap:14px}
 label{font-weight:600;font-size:.92rem;display:grid;gap:6px;min-width:0}
 label small{font-weight:400;color:var(--muted)}
+label[hidden]{display:none}
 input[type=text],input[type=number],select,textarea{background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-width:0}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 textarea{min-height:140px;resize:vertical}
@@ -69,7 +98,28 @@ textarea{min-height:140px;resize:vertical}
 .thumbs div{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .thumbs button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;line-height:1;font-size:12px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.share{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.share[hidden]{display:none}
+.share input{margin-top:8px;font-size:.85rem}
+.share p{margin:8px 0 0;color:var(--muted);font-size:.88rem}
+
+/* My wishes + admin */
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item b{font-family:var(--display)}
+.item small{color:var(--muted);display:block}
+.item .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* Pay dialog */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(460px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px #000a}
+dialog::backdrop{background:rgba(15,5,25,.6)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h3{margin:0;font-family:var(--display);font-size:1.4rem}
+.dlg ol{margin:0;padding-left:20px;color:var(--muted)}
+.dlg ol li{margin-bottom:6px}
+.amt{font-family:var(--display);font-weight:800;font-size:1.8rem}
+.ok{background:#D8F5E4;color:#0B5B2E;border-radius:12px;padding:12px 14px;font-weight:600}
+.err{color:#B3261E;font-size:.9rem}
 
 /* Phone */
 .phone-col{height:640px;position:sticky;top:16px}
@@ -82,7 +132,6 @@ textarea{min-height:140px;resize:vertical}
 .closefs{display:none;position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:70;background:#fff;color:#000;border:0;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
 .fs .closefs{display:block}
 .fsbtn{display:block;margin:10px auto 0;background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:600;color:var(--ink)}
-.fs ~ .fsbtn{display:none}
 .prog{position:absolute;top:44px;left:18px;right:18px;display:flex;gap:4px;z-index:4}
 .prog b{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25)}
 .prog b.on{background:#fff}
@@ -92,8 +141,8 @@ textarea{min-height:140px;resize:vertical}
 @keyframes twinkle{from{opacity:.55}to{opacity:1}}
 .center{margin:auto 0;text-align:center;display:grid;gap:10px;justify-items:center}
 .kicker{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin:0}
-.big{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;margin:0;letter-spacing:-.02em;word-break:break-word}
-.sub{margin:0;opacity:.85}
+.big{font-family:var(--display);font-weight:800;font-size:2.5rem;line-height:1;margin:0;letter-spacing:-.02em;word-break:break-word}
+.sub{margin:0;opacity:.88}
 .sbtn{margin-top:auto;background:linear-gradient(135deg,#FF5A7A,#FF9250);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -6px #ff5a7a99}
 .sbtn[hidden]{display:none}
 .scene h3{font-family:var(--display);font-size:1.5rem;margin:0 0 4px;text-align:center}
@@ -103,8 +152,6 @@ textarea{min-height:140px;resize:vertical}
 .flame path{animation:flick .35s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.08) translateY(-1px)}}
 .flame.out{pointer-events:none}.flame.out path{animation:none;opacity:0;transition:opacity .3s}
-.smoke{opacity:0}.out+.smoke{animation:smoke 1.2s ease-out}
-@keyframes smoke{from{opacity:.8;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
 .field{position:relative;flex:1;width:100%;margin-top:6px}
 .bal{position:absolute;width:58px;height:72px;border:0;padding:0;cursor:pointer;border-radius:50% 50% 47% 47%;animation:bob 3.2s ease-in-out infinite;box-shadow:inset -8px -10px 0 rgba(0,0,0,.14),inset 8px 8px 0 rgba(255,255,255,.22)}
 .bal::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:120px;background:#ffffff66}
@@ -113,6 +160,17 @@ textarea{min-height:140px;resize:vertical}
 @keyframes popping{to{transform:scale(1.6);opacity:0}}
 .reason{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#2B1631;border-radius:16px;padding:14px 16px;text-align:center;font-weight:600;animation:fadein .3s both;min-height:62px;display:grid;place-items:center}
 .count{font-size:.8rem;opacity:.8;margin:6px 0 0}
+.lamps{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:26px 0 10px}
+.lamp{width:78px;height:70px;background:none;border:0;padding:0;cursor:pointer}
+.lamp svg{width:100%;height:100%;overflow:visible}
+.lamp .flm{opacity:0;transform-origin:50% 100%}
+.lamp.on .flm{opacity:1;animation:flick .35s ease-in-out infinite alternate}
+.lamp.on svg{filter:drop-shadow(0 0 10px var(--c))}
+.blob{position:absolute;border-radius:50%;mix-blend-mode:screen;transform:translate(-50%,-50%) scale(0);animation:splat .5s cubic-bezier(.2,.9,.3,1.2) forwards;pointer-events:none}
+@keyframes splat{to{transform:translate(-50%,-50%) scale(1)}}
+.tree{width:210px;margin:6px 0}
+.bulb{cursor:pointer;fill:#ffffff30;transition:fill .2s,filter .2s}
+.bulb.on{filter:drop-shadow(0 0 6px currentColor)}
 .strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;width:calc(100% + 40px);margin:18px -20px 0;padding:22px 60px 12px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .lights{position:relative;width:calc(100% + 40px);height:18px;margin:0 -20px;display:flex;justify-content:space-around;padding:0 10px}
@@ -124,50 +182,64 @@ textarea{min-height:140px;resize:vertical}
 .paper{width:100%;flex:1;margin:6px 0 14px;background:#FFF8E8;color:#3a2a22;border-radius:6px;padding:18px 16px;overflow:auto;background-image:repeating-linear-gradient(transparent 0 33px,#e6d3b3 33px 34px);font-family:var(--hand);font-size:1.45rem;line-height:34px;white-space:pre-wrap;box-shadow:0 12px 26px -10px #000a}
 .paper .sign{display:block;margin-top:6px;font-weight:700}
 .fin{position:absolute;inset:0;pointer-events:none;z-index:3}
-.share{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.share[hidden]{display:none}
-.share input{margin-top:8px;font-size:.85rem}
-.share p{margin:8px 0 0;color:var(--muted);font-size:.88rem}
-.mine{color:#fff;opacity:.7;font-size:.85rem;margin-top:6px}
+.mine{color:#fff;opacity:.75;font-size:.85rem;margin-top:6px}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#fff;font-weight:600}
+
+/* Viewer (friend opens a wish link) */
 .viewer{padding:0}
-.viewer .wrap{display:none}
+.viewer .wrap,.viewer dialog{display:none}
 .viewer .phone-holder.fs{background:#150822;place-items:center}
 .viewer .phone{width:min(100vw,460px);height:100vh;height:100dvh;padding:0;border-radius:0;box-shadow:none;transform:none}
 .viewer .phone::before{display:none}
 .viewer .stage{border-radius:0}
 .viewer .closefs{display:none!important}
-@media(max-width:860px){.builder{grid-template-columns:minmax(0,1fr)}.phone-col{position:static;order:-1;height:auto;padding-bottom:6px}.phone-holder{display:grid}.cta.ghost{margin:10px 0 0}}
+
+@media(max-width:860px){.builder{grid-template-columns:minmax(0,1fr)}.phone-col{position:static;order:-1;height:auto;padding-bottom:6px}.plans{grid-template-columns:minmax(0,1fr)}}
 footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:.9rem}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-
 </head>
 <body>
+
 <div class="wrap">
   <header class="top">
     <div class="brand"><i></i>Surprise Box</div>
-    <a class="navlink" href="#build">Make one</a>
+    <div class="auth" id="authBox">
+      <span class="pill" id="planChip" hidden></span>
+      <span id="who" style="font-weight:600" hidden></span>
+      <button class="cta sm" id="loginBtn" type="button">Log in with Google</button>
+      <button class="link" id="logoutBtn" type="button" hidden>Log out</button>
+    </div>
   </header>
+  <div class="banner" id="setupBanner" hidden>Setup pending: Firebase details are not added yet, so login and share links are off. You can still design and preview.</div>
 
   <section class="hero">
-    <h1>Birthday wishes, wrapped as a <em>little game</em>.</h1>
-    <p>Type a few lines. They blow out the candles, pop balloons that each hide a reason they are loved, scroll through your photos and read your letter.</p>
-    <a class="cta" href="#build">Create a surprise →</a>
-    <div class="ticks"><span>Live phone preview</span><span>Add up to 5 photos</span><span>Free to try</span></div>
+    <h1>Wish anyone, for <em>every occasion</em>.</h1>
+    <p>Pick an occasion, add names, photos and a letter. Your friend opens a link and plays the surprise full screen. Receivers always watch free.</p>
+    <div class="occs" id="occChips" role="group" aria-label="Choose an occasion"></div>
+  </section>
+
+  <section class="blk" id="pricing">
+    <h2 class="h">Plans</h2>
+    <p class="lead">Designing and previewing is free. Pay once to create share links. People who receive your link never pay.</p>
+    <div class="plans">
+      <div class="plan"><h3>1 month</h3><div class="price">₹49</div><ul><li>Unlimited wishes for 30 days</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="month" type="button">Choose</button></div>
+      <div class="plan best"><span class="tag">Best for festivals</span><h3>1 year</h3><div class="price">₹99</div><ul><li>Every festival, one payment</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="year" type="button">Choose</button></div>
+      <div class="plan"><h3>Lifetime</h3><div class="price">₹599</div><ul><li>Pay once, use forever</li><li>All occasions, present and future</li><li>Photos and letter</li></ul><button class="cta" data-plan="life" type="button">Choose</button></div>
+    </div>
   </section>
 
   <section class="builder" id="build">
     <div>
-      <h2>Make a birthday surprise</h2>
+      <h2 class="h" id="bTitle">Make a Birthday surprise</h2>
       <p class="lead">Fill the details. The phone on the side plays exactly what they will see.</p>
-      <div class="note">Your photos and words stay in this browser. Nothing is uploaded.</div>
 
       <details class="sec" open data-scene="0">
-        <summary><span class="dot" style="background:#F5A623">1</span><span class="t"><b>The star</b><small>Who is the birthday for?</small></span><span class="chev">▾</span></summary>
+        <summary><span class="dot" style="background:#F5A623">1</span><span class="t"><b>The details</b><small>Who is it for?</small></span><span class="chev">▾</span></summary>
         <div class="body">
           <label>Their name<input type="text" id="fTo" placeholder="e.g. Ananya" maxlength="24" autocomplete="off"></label>
           <label>Your name<input type="text" id="fFrom" placeholder="e.g. Rahul" maxlength="24" autocomplete="off"></label>
-          <label>Turning age <small>(optional)</small><input type="number" id="fAge" placeholder="e.g. 25" min="1" max="120" inputmode="numeric"></label>
+          <label id="numWrap">Turning age <small>(optional)</small><input type="number" id="fAge" placeholder="e.g. 25" min="1" max="120" inputmode="numeric"></label>
           <div class="row2">
             <label>Day<select id="fDay"><option value="">Day</option></select></label>
             <label>Month<select id="fMonth"><option value="">Month</option></select></label>
@@ -176,15 +248,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
       </details>
 
       <details class="sec" data-scene="1">
-        <summary><span class="dot" style="background:#E5345B">2</span><span class="t"><b>The cake</b><small>They blow out the candles</small></span><span class="chev">▾</span></summary>
+        <summary><span class="dot" style="background:#E5345B">2</span><span class="t"><b id="s2t">The cake</b><small id="s2s">They blow out the candles</small></span><span class="chev">▾</span></summary>
         <div class="body">
-          <label>Message on the cake <small>(optional)</small><input type="text" id="fCake" placeholder="e.g. Make a big wish" maxlength="40" autocomplete="off"></label>
-          <p class="hint" style="color:var(--muted);margin:0;font-size:.9rem">One candle per year of age, up to five.</p>
+          <label>Greeting line <small>(optional)</small><input type="text" id="fSpecial" placeholder="e.g. Make a big wish" maxlength="40" autocomplete="off"></label>
         </div>
       </details>
 
       <details class="sec" data-scene="2">
-        <summary><span class="dot" style="background:#7C5CE0">3</span><span class="t"><b>The balloons</b><small>Each balloon hides one reason they are loved</small></span><span class="chev">▾</span></summary>
+        <summary><span class="dot" style="background:#7C5CE0">3</span><span class="t"><b>The balloons</b><small>Each balloon hides one message</small></span><span class="chev">▾</span></summary>
         <div class="body" id="reasons"></div>
       </details>
 
@@ -208,22 +279,21 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
       </details>
 
       <div class="actions">
-        <button class="cta" id="shareBtn" type="button">Get share link</button>
-        <button class="cta ghost" id="playFull" type="button" style="margin-left:0">Watch full screen</button>
+        <button class="cta" id="shareBtn" type="button">Create share link</button>
+        <button class="cta ghost" id="playFull" type="button">Watch full screen</button>
         <button class="cta ghost" id="resetAll" type="button">Start over</button>
       </div>
-      <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px"><input type="checkbox" id="incPhotos"> Include small photos (the link gets much longer)</label>
       <div class="share" id="sharebox" hidden>
-        <b>Your surprise link</b>
+        <b>Your wish link</b>
         <input type="text" id="shareLink" readonly>
         <div class="actions" style="margin-top:10px">
-          <button class="cta" id="copyLink" type="button">Copy link</button>
-          <a class="cta ghost" id="waLink" target="_blank" rel="noopener" href="#" style="margin-left:0">Send on WhatsApp</a>
-          <a class="cta ghost" id="testLink" target="_blank" rel="noopener" href="#" style="margin-left:0">Test it</a>
+          <button class="cta sm" id="copyLink" type="button">Copy link</button>
+          <a class="cta sm ghost" id="waLink" target="_blank" rel="noopener" href="#">Send on WhatsApp</a>
+          <a class="cta sm ghost" id="testLink" target="_blank" rel="noopener" href="#">Test it</a>
         </div>
-        <p id="shareNote"></p>
+        <p>Anyone with this link can watch it free.</p>
       </div>
-      <p class="lead" style="margin-top:14px;font-size:.92rem">Send the link to your friend. When they open it, the surprise plays full screen on their phone with their name and your words.</p>
+      <p class="err" id="shareErr" role="alert"></p>
     </div>
 
     <div class="phone-col">
@@ -235,38 +305,84 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
     </div>
   </section>
 
-  <footer>Surprise Box is a free demo. It does not take orders, payments or phone numbers.</footer>
+  <section class="blk" id="mineSec" hidden>
+    <h2 class="h">My wishes</h2>
+    <div class="list" id="mineList"></div>
+  </section>
+
+  <section class="blk" id="adminSec" hidden>
+    <h2 class="h">Payments to approve</h2>
+    <p class="lead">Check the Payment ID in your Razorpay dashboard, then approve.</p>
+    <div class="list" id="adminList"></div>
+  </section>
+
+  <footer>Payments are made through Razorpay. A plan turns on after the payment is verified. Questions about a payment: contact the site owner.</footer>
 </div>
+
+<dialog id="payDlg"><div class="dlg" id="payBody"></div></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BCOL=['#FF4D6D','#8E6BFF','#3DD6A5','#FFC24D','#4DA3FF'];
-const SAMPLE=["Your laugh fixes my worst days","You show up, every single time","You make small plans feel like adventures","You are the calm in my noisy week","You remember what I forget I said"];
-const SPARKS=["You make ordinary days feel special","You believed in me when I didn't","The world is kinder with you in it","You remember the little things","You are my favourite person to call"];
-const LETTER_SPARKS=[
- "I keep thinking about how lucky I am to have you around. Thank you for every laugh and every ordinary day you made better.",
- "Another year, and you are still the person I want to tell everything to. I hope this one gives you back all you give."];
-const DEFAULT_LETTER="I keep thinking about how lucky I am to have you around. Thank you for every laugh, every late-night call and every ordinary day you made better. I hope this year gives you back everything you give to others.";
-let photos=[];
+const LIFE=253402300799000;
+const PLANS={month:{n:'1 month',p:49},year:{n:'1 year',p:99},life:{n:'Lifetime',p:599}};
 
-/* ---------- build the form ---------- */
+/* ---------- occasions ---------- */
+const FEST_COLS={diwali:['#FFB300','#FF7A00','#FFD54F','#FF5722','#FFC107']};
+const OCC={
+ birthday:{n:'Birthday',dot:'#E5345B',type:'cake',pal:['#34124A','#150822'],kind:'p',num:'Turning age',kick:'A birthday surprise for',greet:'Happy Birthday',tt:'Make a big wish',hint:'Tap the flames to blow them out',done:'Now make a wish…',s2:['The cake','They blow out the candles'],ph:'Make a big wish'},
+ anniversary:{n:'Anniversary',dot:'#C2185B',type:'cake',pal:['#4A1230','#1E0714'],kind:'p',num:'Years together',kick:'An anniversary note for',greet:'Happy Anniversary',tt:'Light up our years',hint:'One candle for each year. Tap to blow them out',done:'To many more years…',s2:['The candles','One for each year together'],ph:'Here is to us'},
+ diwali:{n:'Diwali',dot:'#FF9800',type:'light',icon:'diya',pal:['#3B1A05','#140700'],cols:['#FFB300','#FF7A00','#FFD54F','#FF5722','#FFC107'],kind:'f',kick:'A Diwali wish for',greet:'Happy Diwali',tt:'Light the diyas',hint:'Tap each diya to light it',done:'May your life glow bright',s2:['The diyas','They light five diyas'],ph:'Shubh Deepavali'},
+ holi:{n:'Holi',dot:'#FF2D95',type:'splash',pal:['#2A1056','#10052A'],cols:['#FF2D95','#FFD400','#00C2FF','#7CFF4D','#FF7A00'],kind:'f',kick:'A Holi wish for',greet:'Happy Holi',tt:'Play Holi',hint:'Tap anywhere to splash colour',done:'Bura na mano, Holi hai!',s2:['The colours','They splash colour on the screen'],ph:'Rang barse'},
+ newyear:{n:'New Year',dot:'#4DA3FF',type:'fireworks',pal:['#0B1440','#03061A'],cols:['#FFD54F','#FF5C8A','#4DD0E1','#B388FF','#FFFFFF'],kind:'f',kick:'A New Year wish for',greet:'Happy New Year',tt:'Light up the sky',hint:'Tap the sky to launch fireworks',done:'Here is to a brilliant year',s2:['The fireworks','They launch fireworks'],ph:'Cheers to a new year'},
+ christmas:{n:'Christmas',dot:'#2E9E5B',type:'tree',pal:['#0E3B2E','#04160F'],cols:['#FF4D6D','#FFD54F','#4DA3FF','#FF9A3D','#C58BFF'],kind:'f',kick:'A Christmas wish for',greet:'Merry Christmas',tt:'Light the tree',hint:'Tap the bulbs to light them',done:'Merry everything',s2:['The tree','They light the bulbs'],ph:'Merry Christmas'},
+ eid:{n:'Eid',dot:'#13A89E',type:'light',icon:'lantern',pal:['#0F2E3F','#04121B'],cols:['#FFD54F','#7CF2D4','#FFB74D','#80DEEA','#FFE082'],kind:'f',kick:'An Eid wish for',greet:'Eid Mubarak',tt:'Light the lanterns',hint:'Tap each lantern to light it',done:'Eid Mubarak',s2:['The lanterns','They light five lanterns'],ph:'Eid Mubarak'},
+ rakhi:{n:'Raksha Bandhan',dot:'#E67E22',type:'light',icon:'heart',pal:['#4A1428','#1B0610'],cols:['#FF6F91','#FFB74D','#FFD54F','#FF8A65','#F48FB1'],kind:'p',kick:'A Rakhi wish for',greet:'Happy Raksha Bandhan',tt:'Light up our bond',hint:'Tap each heart to light it',done:'Always by your side',s2:['The hearts','They light five hearts'],ph:'Happy Rakhi'},
+ navratri:{n:'Navratri',dot:'#D32F2F',type:'light',icon:'diya',pal:['#4A0E14','#1A0407'],cols:['#FFCA28','#FF7043','#FFEE58','#EF5350','#FFA726'],kind:'f',kick:'A Navratri wish for',greet:'Happy Navratri',tt:'Light the diyas',hint:'Tap each diya to light it',done:'Jai Mata Di',s2:['The diyas','They light five diyas'],ph:'Jai Mata Di'},
+ ganesh:{n:'Ganesh Chaturthi',dot:'#F57C00',type:'light',icon:'diya',pal:['#4A2A05','#1A0E00'],cols:['#FFB300','#FF8F00','#FFD54F','#FF6D00','#FFCA28'],kind:'f',kick:'A Ganesh Chaturthi wish for',greet:'Ganpati Bappa Morya',tt:'Light the diyas',hint:'Tap each diya to light it',done:'Ganpati Bappa Morya',s2:['The diyas','They light five diyas'],ph:'Ganpati Bappa Morya'},
+ valentine:{n:"Valentine's Day",dot:'#E91E63',type:'light',icon:'heart',pal:['#4A0F2B','#1B0511'],cols:['#FF4D8D','#FF8FB1','#FF5252','#F06292','#FF80AB'],kind:'p',kick:'A Valentine note for',greet:"Happy Valentine's Day",tt:'Light up our hearts',hint:'Tap each heart to light it',done:'Always you',s2:['The hearts','They light five hearts'],ph:'Always you'},
+ independence:{n:'Independence Day',dot:'#FF9933',type:'fireworks',pal:['#0B1A4A','#030818'],cols:['#FF9933','#FFFFFF','#2EAD4B','#4D7CFF','#FFC670'],kind:'f',kick:'An Independence Day wish for',greet:'Happy Independence Day',tt:'Fireworks for India',hint:'Tap the sky to launch fireworks',done:'Jai Hind',s2:['The fireworks','They launch fireworks'],ph:'Jai Hind'},
+ mother:{n:"Mother's Day",dot:'#EC407A',type:'light',icon:'heart',pal:['#4A1233','#1B0613'],cols:['#FF80AB','#FFB3C7','#FF5C93','#F8BBD0','#FF8A65'],kind:'p',kick:"A Mother's Day note for",greet:"Happy Mother's Day",tt:'Light up your love',hint:'Tap each heart to light it',done:'Thank you, always',s2:['The hearts','They light five hearts'],ph:'Thank you, Maa'},
+ friendship:{n:'Friendship Day',dot:'#00B8D4',type:'splash',pal:['#0E2A4A','#040D1C'],cols:['#00E5FF','#FFEA00','#FF4081','#76FF03','#B388FF'],kind:'p',kick:'A Friendship Day note for',greet:'Happy Friendship Day',tt:'Paint our friendship',hint:'Tap anywhere to splash colour',done:'Best friends, always',s2:['The colours','They splash colour on the screen'],ph:'Best friends'},
+ custom:{n:'Just because',dot:'#7C5CE0',type:'light',icon:'star',pal:['#2B1050','#0E0520'],cols:['#FFD54F','#B388FF','#80D8FF','#FF8A80','#CCFF90'],kind:'p',kick:'A little something for',greet:'Thinking of you',tt:'Light the stars',hint:'Tap each star to light it',done:'Just wanted you to know',s2:['The stars','They light five stars'],ph:'Thinking of you'}
+};
+const SAMPLES={
+ p:["Your laugh fixes my worst days","You show up, every single time","You make small plans feel like adventures","You are the calm in my noisy week","You remember what I forget I said"],
+ f:["May your home glow with happiness","May every plan you make come true","May good health stay with you all year","May sweet surprises find you often","May this year be kinder than the last"]};
+const LETTERS={
+ p:["I keep thinking about how lucky I am to have you around. Thank you for every laugh, every late-night call and every ordinary day you made better.","Another year, and you are still the person I want to tell everything to. I hope this one gives you back all you give."],
+ f:["Wishing you and your family joy, good health and a lot of laughter this festival. May the days ahead be brighter than the ones behind.","Sending you warm wishes. May this season bring you peace, sweet moments and everything your heart is hoping for."]};
+let occ='birthday';
+const O=()=>OCC[occ];
+const cols=o=>o.cols||BCOL;
+
+/* ---------- form ---------- */
 for(let i=1;i<=31;i++)$('fDay').add(new Option(i,i));
-MONTHS.forEach((m,i)=>$('fMonth').add(new Option(m,m)));
-const rbox=$('reasons');
-rbox.innerHTML=BCOL.map((c,i)=>`<div class="rrow"><i style="background:${c}"></i><input type="text" id="r${i}" maxlength="80" placeholder="e.g. ${esc(SAMPLE[i])}" autocomplete="off"><span id="rc${i}">0/80</span></div>`).join('')
- +`<div class="spark-h">Need a spark? Tap to use</div><div class="sparks" id="rSparks">${SPARKS.map(s=>`<button type="button">+ ${esc(s)}</button>`).join('')}</div>`;
-$('letterSparks').innerHTML=LETTER_SPARKS.map((s,i)=>`<button type="button" data-i="${i}">+ ${esc(s.slice(0,44))}…</button>`).join('');
-
+MONTHS.forEach(m=>$('fMonth').add(new Option(m,m)));
+$('reasons').innerHTML=BCOL.map((c,i)=>`<div class="rrow"><i style="background:${c}"></i><input type="text" id="r${i}" maxlength="80" autocomplete="off"><span id="rc${i}">0/80</span></div>`).join('')+'<div class="spark-h">Need a spark? Tap to use</div><div class="sparks" id="rSparks"></div>';
+$('occChips').innerHTML=Object.entries(OCC).map(([k,o])=>`<button class="occ" type="button" data-occ="${k}" aria-pressed="${k===occ}"><i style="background:${o.dot}"></i>${esc(o.n)}</button>`).join('');
+let photos=[];
 const val=id=>$(id).value.trim();
+function samples(){return SAMPLES[O().kind]}
 function getData(){
   if(window.SHARED)return window.SHARED;
-  const rs=BCOL.map((_,i)=>val('r'+i)||SAMPLE[i]);
-  const age=parseInt($('fAge').value,10);
-  return {to:val('fTo')||'Ananya',from:val('fFrom')||'Someone who loves you',age:age>0?age:0,
-    day:$('fDay').value,month:$('fMonth').value,cake:val('fCake')||'Make a big wish',reasons:rs,photos:photos.slice(),
-    caption:val('fCaption'),letter:val('fLetter')||DEFAULT_LETTER,hasName:!!val('fFrom')};
+  const o=O(),age=parseInt($('fAge').value,10);
+  return {occ,to:val('fTo')||'Ananya',from:val('fFrom')||'Someone who loves you',age:age>0?age:0,day:$('fDay').value,month:$('fMonth').value,
+    special:val('fSpecial'),reasons:BCOL.map((_,i)=>val('r'+i)||samples()[i]),photos:photos.slice(),caption:val('fCaption'),letter:val('fLetter')||LETTERS[o.kind][0]};
+}
+function applyOcc(){
+  const o=O();
+  stage.style.setProperty('--stage-a',o.pal[0]);stage.style.setProperty('--stage-b',o.pal[1]);
+  $('bTitle').textContent='Make a '+o.n+' surprise';
+  $('numWrap').hidden=!o.num;if(o.num)$('numWrap').firstChild.textContent=o.num+' ';
+  $('s2t').textContent=o.s2[0];$('s2s').textContent=o.s2[1];
+  $('fSpecial').placeholder='e.g. '+o.ph;
+  BCOL.forEach((_,i)=>$('r'+i).placeholder='e.g. '+SAMPLES[o.kind][i]);
+  $('rSparks').innerHTML=SAMPLES[o.kind].map(s=>`<button type="button">+ ${esc(s)}</button>`).join('');
+  $('letterSparks').innerHTML=LETTERS[o.kind].map((s,i)=>`<button type="button" data-i="${i}">+ ${esc(s.slice(0,44))}…</button>`).join('');
+  document.querySelectorAll('.occ').forEach(b=>b.setAttribute('aria-pressed',b.dataset.occ===occ));
 }
 
 /* ---------- sound + confetti ---------- */
@@ -274,9 +390,9 @@ let AC;
 function blip(f=520){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*2.2,AC.currentTime+.08);g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.16)}catch(e){}}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function confetti(host){
-  const c=document.createElement('canvas');c.className='fin';const w=host.clientWidth,h=host.clientHeight;c.width=w;c.height=h;host.appendChild(c);
+  const cs=cols(O()),c=document.createElement('canvas');c.className='fin';const w=host.clientWidth,h=host.clientHeight;c.width=w;c.height=h;host.appendChild(c);
   const x=c.getContext('2d'),n=reduce?30:120,ps=[];
-  for(let i=0;i<n;i++)ps.push({x:w/2,y:h*.55,vx:(Math.random()-.5)*9,vy:-Math.random()*10-3,s:4+Math.random()*5,c:BCOL[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4});
+  for(let i=0;i<n;i++)ps.push({x:w/2,y:h*.55,vx:(Math.random()-.5)*9,vy:-Math.random()*10-3,s:4+Math.random()*5,c:cs[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4});
   let t=0;(function f(){x.clearRect(0,0,w,h);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
     if(++t<150)requestAnimationFrame(f);else c.remove()})();
 }
@@ -285,7 +401,6 @@ function confetti(host){
 const stage=$('stage');let cur=0,timers=[];
 const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
 const later=(fn,ms)=>{timers.push(setTimeout(fn,ms))};
-
 function go(n){
   clearTimers();cur=Math.max(0,Math.min(5,n));
   stage.innerHTML='<div class="prog">'+[0,1,2,3,4,5].map(i=>`<b class="${i<=cur?'on':''}"></b>`).join('')+'</div>';
@@ -293,46 +408,70 @@ function go(n){
   SCENES[cur](el,getData());
 }
 const next=()=>go(cur+1);
+const ICONS={
+ diya:c=>`<svg viewBox="0 0 80 70"><path class="flm" d="M40 6C51 19 49 30 40 35 31 30 29 19 40 6Z" fill="${c}"/><path d="M6 38H74C72 57 57 65 40 65 23 65 8 57 6 38Z" fill="#B5541B"/><ellipse cx="40" cy="38" rx="34" ry="6" fill="#8A3A10"/></svg>`,
+ lantern:c=>`<svg viewBox="0 0 80 70"><rect x="30" y="2" width="20" height="7" rx="2" fill="#C9A227"/><path d="M24 9H56L62 52H18Z" fill="#ffffff26" stroke="#C9A227" stroke-width="3"/><path class="flm" d="M40 20C48 29 47 40 40 46 33 40 32 29 40 20Z" fill="${c}"/><rect x="26" y="52" width="28" height="8" rx="2" fill="#C9A227"/></svg>`,
+ heart:c=>`<svg viewBox="0 0 80 70"><path d="M40 64C10 44 8 22 24 16 32 13 38 18 40 24 42 18 48 13 56 16 72 22 70 44 40 64Z" fill="#ffffff26"/><path class="flm" d="M40 64C10 44 8 22 24 16 32 13 38 18 40 24 42 18 48 13 56 16 72 22 70 44 40 64Z" fill="${c}"/></svg>`,
+ star:c=>`<svg viewBox="0 0 80 70"><path d="M40 4L49 25 72 27 55 42 60 64 40 52 20 64 25 42 8 27 31 25Z" fill="#ffffff26"/><path class="flm" d="M40 4L49 25 72 27 55 42 60 64 40 52 20 64 25 42 8 27 31 25Z" fill="${c}"/></svg>`};
+function doneBar(el,msg){el.querySelector('#wish').textContent=msg;confetti(stage);blip(660);el.querySelector('.sbtn').hidden=false}
+const shell=(d,o,extra)=>`<div class="stars"></div><h3>${esc(d.special||o.tt)}</h3><p class="hint">${esc(o.hint)}</p>${extra}<p class="sub" id="wish" style="font-weight:600;min-height:1.5em;text-align:center"></p><button class="sbtn" hidden>Next</button>`;
+
+const INTERACT={
+ cake(el,d,o){
+  const n=Math.min(Math.max(d.age||3,1),5);let candles='';
+  for(let i=0;i<n;i++){const x=100+(i-(n-1)/2)*26;
+    candles+=`<rect x="${x-3}" y="58" width="6" height="26" rx="2" fill="${BCOL[i%5]}"/><g class="flame"><circle cx="${x}" cy="48" r="16" fill="transparent"/><path d="M${x} 36C${x+7} 44 ${x+6} 54 ${x} 56 ${x-6} 54 ${x-7} 44 ${x} 36Z" fill="#FFC857"/><path d="M${x} 44C${x+3} 48 ${x+3} 53 ${x} 55 ${x-3} 53 ${x-3} 48 ${x} 44Z" fill="#FF7A3D"/></g>`}
+  el.innerHTML=shell(d,o,`<svg class="cake" viewBox="0 0 200 170" aria-label="Cake">${candles}<rect x="38" y="84" width="124" height="34" rx="8" fill="#FF7FA0"/><path d="M38 96q10 14 20 0t20 0 20 0 20 0 20 0 20 0v-6h-120z" fill="#FFE3EA"/><rect x="20" y="118" width="160" height="38" rx="9" fill="#FFB36B"/><path d="M20 130q10 14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0v-6h-160z" fill="#FFF0D9"/><ellipse cx="100" cy="160" rx="92" ry="7" fill="#ffffff22"/></svg>`);
+  let out=0;el.querySelectorAll('.flame').forEach(f=>f.addEventListener('click',()=>{if(f.classList.contains('out'))return;f.classList.add('out');blip(300);if(++out===n)doneBar(el,o.done)}));
+ },
+ light(el,d,o){
+  el.innerHTML=shell(d,o,'<div class="lamps" id="lamps"></div>');const L=el.querySelector('#lamps'),cs=cols(o);let on=0;
+  cs.forEach((c,i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--c',c);b.setAttribute('aria-label','Light '+(i+1));b.innerHTML=ICONS[o.icon](c);
+    b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');blip(400+i*90);if(++on===5)doneBar(el,o.done)};L.appendChild(b)});
+ },
+ splash(el,d,o){
+  el.innerHTML=shell(d,o,'<div class="field" id="fld" style="touch-action:manipulation"></div>');const f=el.querySelector('#fld'),cs=cols(o);let n=0;
+  f.addEventListener('pointerdown',e=>{const r=f.getBoundingClientRect(),sc=r.width/f.offsetWidth||1,b=document.createElement('div'),s=110+Math.random()*90;b.className='blob';
+    b.style.cssText=`left:${(e.clientX-r.left)/sc}px;top:${(e.clientY-r.top)/sc}px;width:${s}px;height:${s}px;background:radial-gradient(circle,${cs[n%5]} 35%,${cs[n%5]}00 72%)`;f.appendChild(b);blip(300+n*60);if(++n===5)doneBar(el,o.done)});
+ },
+ fireworks(el,d,o){
+  el.innerHTML=shell(d,o,'<div class="field" id="fld" style="touch-action:manipulation"><canvas id="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>');
+  const f=el.querySelector('#fld'),cv=el.querySelector('#cv'),cs=cols(o),W=f.clientWidth||260,H=f.clientHeight||360;cv.width=W;cv.height=H;const x=cv.getContext('2d');let ps=[],n=0;
+  f.addEventListener('pointerdown',e=>{const r=f.getBoundingClientRect(),sc=r.width/W,px=(e.clientX-r.left)/sc,py=(e.clientY-r.top)/sc,c=cs[n%5];
+    for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1+Math.random()*3.6;ps.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}
+    blip(260+n*70);if(++n===5)doneBar(el,o.done)});
+  (function loop(){if(!el.isConnected)return;x.fillStyle='rgba(0,0,0,.2)';x.globalCompositeOperation='destination-out';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.vx*=.985;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,6.283);x.fill()});x.globalAlpha=1;requestAnimationFrame(loop)})();
+ },
+ tree(el,d,o){
+  const cs=cols(o),spots=[[100,70],[78,112],[126,120],[60,160],[138,166]];
+  el.innerHTML=shell(d,o,`<svg class="tree" viewBox="0 0 200 230" aria-label="Christmas tree"><path id="star" d="M100 8L106 24 123 25 110 36 114 52 100 43 86 52 90 36 77 25 94 24Z" fill="#ffffff30"/><path d="M100 30L150 100H50Z" fill="#1F7A48"/><path d="M100 70L165 145H35Z" fill="#26925A"/><path d="M100 110L180 190H20Z" fill="#2CA866"/><rect x="88" y="190" width="24" height="26" fill="#7A4A21"/>${spots.map((s,i)=>`<circle class="bulb" data-i="${i}" cx="${s[0]}" cy="${s[1]}" r="9" style="color:${cs[i]}"/>`).join('')}</svg>`);
+  let on=0;el.querySelectorAll('.bulb').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('on'))return;b.classList.add('on');b.style.fill=cs[+b.dataset.i];blip(350+on*80);
+    if(++on===5){const s=el.querySelector('#star');s.style.fill='#FFD54F';s.style.filter='drop-shadow(0 0 8px #FFD54F)';doneBar(el,o.done)}}));
+ }
+};
 
 const SCENES=[
  function intro(el,d){
-  const bd=d.day&&d.month?`<p class="sub">${esc(d.day)} ${esc(d.month)}</p>`:'';
-  el.innerHTML=`<div class="stars"></div><div class="center"><p class="kicker">A surprise for</p><h2 class="big">${esc(d.to)}</h2>${d.age?`<p class="sub">turning ${d.age}</p>`:''}${bd}<p class="sub">from ${esc(d.from)}</p></div><button class="sbtn">Open it</button>`;
+  const o=OCC[d.occ]||O(),bd=d.day&&d.month?`<p class="sub">${esc(d.day)} ${esc(d.month)}</p>`:'';
+  el.innerHTML=`<div class="stars"></div><div class="center"><p class="kicker">${esc(o.kick)}</p><h2 class="big">${esc(d.to)}</h2>${o.num&&d.age?`<p class="sub">${o.num==='Years together'?d.age+' years together':'turning '+d.age}</p>`:''}${bd}<p class="sub">from ${esc(d.from)}</p></div><button class="sbtn">Open it</button>`;
   el.querySelector('.sbtn').onclick=()=>{blip(440);next()};
  },
- function cake(el,d){
-  const n=Math.min(Math.max(d.age||3,1),5);
-  let candles='';
-  for(let i=0;i<n;i++){const x=100+(i-(n-1)/2)*26;
-    candles+=`<rect x="${x-3}" y="58" width="6" height="26" rx="2" fill="${BCOL[i%5]}"/><g class="flame" data-i="${i}"><circle cx="${x}" cy="48" r="16" fill="transparent"/><path d="M${x} 36 C${x+7} 44 ${x+6} 54 ${x} 56 C${x-6} 54 ${x-7} 44 ${x} 36Z" fill="#FFC857"/><path d="M${x} 44 C${x+3} 48 ${x+3} 53 ${x} 55 C${x-3} 53 ${x-3} 48 ${x} 44Z" fill="#FF7A3D"/></g><circle class="smoke" cx="${x}" cy="40" r="3" fill="#fff"/>`}
-  el.innerHTML=`<div class="stars"></div><h3>${esc(d.cake)}</h3><p class="hint">Tap the flames to blow them out</p>
-  <svg class="cake" viewBox="0 0 200 170" aria-label="Birthday cake">${candles}
-   <rect x="38" y="84" width="124" height="34" rx="8" fill="#FF7FA0"/><path d="M38 96 q10 14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 v-6 h-120z" fill="#FFE3EA"/>
-   <rect x="20" y="118" width="160" height="38" rx="9" fill="#FFB36B"/><path d="M20 130 q10 14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 v-6 h-160z" fill="#FFF0D9"/>
-   <ellipse cx="100" cy="160" rx="92" ry="7" fill="#ffffff22"/></svg>
-  <p class="sub" id="wish" style="font-weight:600;min-height:1.5em"></p><button class="sbtn" hidden>Next</button>`;
-  let out=0;const btn=el.querySelector('.sbtn');
-  const done=()=>{el.querySelector('#wish').textContent='Now make a wish…';confetti(stage);blip(660);btn.hidden=false};
-  el.querySelectorAll('.flame').forEach(f=>f.addEventListener('click',()=>{if(f.classList.contains('out'))return;f.classList.add('out');blip(300);if(++out===n)done()}));
-  btn.onclick=next;
- },
+ function interact(el,d){const o=OCC[d.occ]||O();INTERACT[o.type](el,d,o);el.querySelector('.sbtn').onclick=next},
  function balloons(el,d){
-  el.innerHTML=`<div class="stars"></div><h3>Pop the balloons</h3><p class="hint">5 balloons. Each one holds a reason you're loved.</p><div class="field" id="fld"></div><p class="count" id="cnt">0 / 5 popped</p><button class="sbtn" hidden>Next</button>`;
+  const o=OCC[d.occ]||O(),cs=BCOL;
+  el.innerHTML=`<div class="stars"></div><h3>Pop the balloons</h3><p class="hint">${o.kind==='f'?'5 balloons. Each one holds a wish for you.':"5 balloons. Each one holds a reason you're loved."}</p><div class="field" id="fld"></div><p class="count" id="cnt">0 / 5 popped</p><button class="sbtn" hidden>Next</button>`;
   const fld=el.querySelector('#fld');let popped=0;const pos=[[2,10],[24,60],[46,0],[68,52],[84,12]];
   d.reasons.forEach((r,i)=>{const b=document.createElement('button');b.className='bal';b.setAttribute('aria-label','Balloon '+(i+1));
-    b.style.cssText=`left:${pos[i][0]}%;top:${pos[i][1]}px;background:${BCOL[i]};animation-delay:${i*.4}s`;
-    b.onclick=()=>{b.classList.add('pop');blip(500+i*80);popped++;
-      let c=fld.querySelector('.reason');if(c)c.remove();c=document.createElement('div');c.className='reason';c.textContent=r;fld.appendChild(c);
-      el.querySelector('#cnt').textContent=popped+' / 5 popped';
-      if(popped===5){el.querySelector('.sbtn').hidden=false;confetti(stage)}};
-    fld.appendChild(b)});
+    b.style.cssText=`left:${pos[i][0]}%;top:${pos[i][1]}px;background:${cs[i]};animation-delay:${i*.4}s`;
+    b.onclick=()=>{b.classList.add('pop');blip(500+i*80);popped++;let c=fld.querySelector('.reason');if(c)c.remove();c=document.createElement('div');c.className='reason';c.textContent=r;fld.appendChild(c);
+      el.querySelector('#cnt').textContent=popped+' / 5 popped';if(popped===5){el.querySelector('.sbtn').hidden=false;confetti(stage)}};fld.appendChild(b)});
   el.querySelector('.sbtn').onclick=next;
  },
  function memories(el,d){
   if(window.SHARED&&!d.photos.length){setTimeout(next,0);return}
   const lights=Array.from({length:12},(_,i)=>`<i style="background:${BCOL[i%5]};animation-delay:${i*.15}s"></i>`).join('');
-  const items=d.photos.length?d.photos.map((p,i)=>`<div class="pol" style="--r:${i%2?2.5:-2.5}deg"><img class="ph" src="${p}" alt="Memory ${i+1}"></div>`)
-   :[0,1,2].map(i=>`<div class="pol" style="--r:${i%2?2.5:-2.5}deg"><div class="ph">Your photo goes here</div></div>`);
+  const items=d.photos.length?d.photos.map((p,i)=>`<div class="pol" style="--r:${i%2?2.5:-2.5}deg"><img class="ph" src="${p}" alt="Memory ${i+1}"></div>`):[0,1,2].map(i=>`<div class="pol" style="--r:${i%2?2.5:-2.5}deg"><div class="ph">Your photo goes here</div></div>`);
   el.innerHTML=`<div class="stars"></div><h3>Our memories</h3><div class="lights">${lights}</div><div class="strip">${items.join('')}</div><p class="cap">${esc(d.caption||'Moments I keep')}</p><button class="sbtn">Next</button>`;
   el.querySelector('.sbtn').onclick=next;
  },
@@ -341,85 +480,165 @@ const SCENES=[
   const pp=el.querySelector('#pp'),full=`Dear ${d.to},\n\n${d.letter}`;let i=0;
   const sign=()=>{pp.innerHTML=esc(full)+`<span class="sign">With love, ${esc(d.from)}</span>`};
   if(reduce){sign()}else{(function tick(){pp.textContent=full.slice(0,i);pp.scrollTop=pp.scrollHeight;if(i++<full.length)timers.push(setTimeout(tick,28));else sign()})()}
-  pp.onclick=()=>{clearTimers();sign()};
-  el.querySelector('.sbtn').onclick=next;
+  pp.onclick=()=>{clearTimers();sign()};el.querySelector('.sbtn').onclick=next;
  },
  function finale(el,d){
-  el.innerHTML=`<div class="stars"></div><div class="center"><p class="kicker">Happy birthday</p><h2 class="big">${esc(d.to)}</h2><p class="sub">${esc(d.from)} made this just for you.</p>${window.SHARED?`<a class="mine" href="${location.href.split('#')[0]}">Make your own</a>`:''}</div><button class="sbtn">Watch again</button>`;
-  later(()=>{confetti(stage);blip(740)},300);
-  el.querySelector('.sbtn').onclick=()=>go(0);
+  const o=OCC[d.occ]||O();
+  el.innerHTML=`<div class="stars"></div><div class="center"><p class="kicker">${esc(o.greet)}</p><h2 class="big">${esc(d.to)}</h2><p class="sub">${esc(d.from)} made this just for you.</p>${window.SHARED?`<a class="mine" href="${location.href.split('#')[0]}">Make your own</a>`:''}</div><button class="sbtn">Watch again</button>`;
+  later(()=>{confetti(stage);blip(740)},300);el.querySelector('.sbtn').onclick=()=>go(0);
  }
 ];
 
 /* ---------- wiring ---------- */
 let deb;const refresh=()=>{clearTimeout(deb);deb=setTimeout(()=>{save();go(cur)},600)};
-document.querySelectorAll('.builder input,.builder select,.builder textarea').forEach(e=>{
-  if(e.id==='fPhotos')return;e.addEventListener('input',refresh);e.addEventListener('change',refresh)});
+document.querySelectorAll('.builder input,.builder select,.builder textarea').forEach(e=>{if(e.id==='fPhotos')return;e.addEventListener('input',refresh);e.addEventListener('change',refresh)});
 BCOL.forEach((_,i)=>$('r'+i).addEventListener('input',()=>{$('rc'+i).textContent=$('r'+i).value.length+'/80'}));
-document.querySelectorAll('details.sec').forEach(dt=>dt.addEventListener('toggle',()=>{
-  if(!dt.open)return;document.querySelectorAll('details.sec').forEach(o=>{if(o!==dt)o.open=false});go(+dt.dataset.scene)}));
-$('rSparks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  const t=b.textContent.replace(/^\+\s*/,'');const slot=BCOL.map((_,i)=>$('r'+i)).find(x=>!x.value)||$('r4');slot.value=t;slot.dispatchEvent(new Event('input',{bubbles:true}))});
-$('letterSparks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('fLetter').value=LETTER_SPARKS[+b.dataset.i];$('fLetter').dispatchEvent(new Event('input',{bubbles:true}))});
+document.querySelectorAll('details.sec').forEach(dt=>dt.addEventListener('toggle',()=>{if(!dt.open)return;document.querySelectorAll('details.sec').forEach(o=>{if(o!==dt)o.open=false});go(+dt.dataset.scene)}));
+$('rSparks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent.replace(/^\+\s*/,'');const slot=BCOL.map((_,i)=>$('r'+i)).find(x=>!x.value)||$('r4');slot.value=t;slot.dispatchEvent(new Event('input',{bubbles:true}))});
+$('letterSparks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('fLetter').value=LETTERS[O().kind][+b.dataset.i];$('fLetter').dispatchEvent(new Event('input',{bubbles:true}))});
+$('occChips').addEventListener('click',e=>{const b=e.target.closest('.occ');if(!b)return;occ=b.dataset.occ;applyOcc();save();go(0);$('build').scrollIntoView({behavior:reduce?'auto':'smooth'})});
 
-function renderThumbs(){
-  $('pcount').textContent=photos.length;
-  $('thumbs').innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
-}
+function renderThumbs(){$('pcount').textContent=photos.length;$('thumbs').innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;photos.splice(+b.dataset.i,1);renderThumbs();go(3)});
-function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=560,s=Math.min(1,m/Math.max(im.width,im.height));
-  const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
-$('fPhotos').addEventListener('change',async e=>{
-  const files=[...e.target.files].slice(0,5-photos.length);
-  for(const f of files){const u=await shrink(f);if(u)photos.push(u)}
-  e.target.value='';renderThumbs();go(3)});
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=520,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+$('fPhotos').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,5-photos.length);for(const f of files){const u=await shrink(f);if(u)photos.push(u)}e.target.value='';renderThumbs();go(3)});
 
-/* full screen */
 const holder=$('holder');
 function fit(){holder.style.setProperty('--s',Math.min(innerWidth/320,innerHeight/640).toFixed(3))}
 function openFs(){fit();holder.classList.add('fs');go(0)}
 function closeFs(){holder.classList.remove('fs')}
 $('playFull').onclick=openFs;$('fsBtn2').onclick=openFs;$('closeFs').onclick=closeFs;
-addEventListener('resize',()=>{if(holder.classList.contains('fs'))fit()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeFs()});
+addEventListener('resize',()=>{if(holder.classList.contains('fs')&&!document.body.classList.contains('viewer'))fit()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.body.classList.contains('viewer'))closeFs()});
 
-/* draft in this browser only */
-const FIELDS=['fTo','fFrom','fAge','fDay','fMonth','fCake','r0','r1','r2','r3','r4','fCaption','fLetter'];
-function save(){try{localStorage.setItem('surprisebox',JSON.stringify(Object.fromEntries(FIELDS.map(k=>[k,$(k).value]))))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem('surprisebox')||'null');if(o)FIELDS.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});BCOL.forEach((_,i)=>$('rc'+i).textContent=$('r'+i).value.length+'/80')}catch(e){}}
-$('resetAll').onclick=()=>{FIELDS.forEach(k=>$(k).value='');photos=[];renderThumbs();BCOL.forEach((_,i)=>$('rc'+i).textContent='0/80');try{localStorage.removeItem('surprisebox')}catch(e){}go(0)};
+const FIELDS=['fTo','fFrom','fAge','fDay','fMonth','fSpecial','r0','r1','r2','r3','r4','fCaption','fLetter'];
+function save(){try{const o=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));o._occ=occ;localStorage.setItem('surprisebox2',JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('surprisebox2')||'null');if(o){FIELDS.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});if(OCC[o._occ])occ=o._occ}BCOL.forEach((_,i)=>$('rc'+i).textContent=$('r'+i).value.length+'/80')}catch(e){}}
+$('resetAll').onclick=()=>{FIELDS.forEach(k=>$(k).value='');photos=[];renderThumbs();BCOL.forEach((_,i)=>$('rc'+i).textContent='0/80');try{localStorage.removeItem('surprisebox2')}catch(e){}go(0)};
 
-/* ---------- share link ---------- */
-const b64u={enc:u=>{let t='';u.forEach(b=>t+=String.fromCharCode(b));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
-  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}};
-async function pack(o){const raw=new TextEncoder().encode(JSON.stringify(o));
-  if('CompressionStream' in window){const st=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u.enc(new Uint8Array(await new Response(st).arrayBuffer()))}
-  return 'r'+b64u.enc(raw)}
-async function unpack(t){const u=b64u.dec(t.slice(1));
-  if(t[0]==='z'){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(new TextDecoder().decode(await new Response(st).arrayBuffer()))}
-  return JSON.parse(new TextDecoder().decode(u))}
-const tiny=src=>new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,150/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.5))};im.onerror=()=>res(null);im.src=src});
+/* ---------- account, plans, sharing ---------- */
+let FB=null,user=null,paidUntil=0,afterLogin=null;
+const isPro=()=>paidUntil>Date.now();
+function planText(){if(!user)return '';if(!isPro())return 'Free plan';return paidUntil>=LIFE?'Lifetime':'Pro until '+new Date(paidUntil).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function paintAuth(){
+  $('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('who').hidden=!user;$('planChip').hidden=!user;
+  if(user){$('who').textContent=(user.name||user.email||'').split(' ')[0];$('planChip').textContent=planText();$('planChip').className='pill'+(isPro()?' pro':'')}
+  $('mineSec').hidden=!user;$('adminSec').hidden=!(user&&window.CFG.admin&&user.email===window.CFG.admin);
+}
+async function doLogin(){if(!FB){$('shareErr').textContent='Login is not set up yet. Add the Firebase details in index.html (see SETUP.md).';return false}
+  try{await FB.login();return true}catch(e){$('shareErr').textContent='Login did not complete. Please try again.';return false}}
+$('loginBtn').onclick=doLogin;
+$('logoutBtn').onclick=()=>FB&&FB.logout();
+
+async function onUser(u){
+  user=u;paidUntil=0;
+  if(u){try{paidUntil=await FB.getPaidUntil(u.uid)}catch(e){}}
+  paintAuth();
+  if(u){loadMine();if(!$('adminSec').hidden)loadAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}
+}
+
+/* pay dialog */
+const dlg=$('payDlg');
+function openPay(plan){
+  if(!FB){$('shareErr').textContent='Payments are not set up yet. Add the Firebase details in index.html (see SETUP.md).';return}
+  if(!user){afterLogin=()=>openPay(plan);doLogin();return}
+  const p=PLANS[plan];
+  $('payBody').innerHTML=`<h3>${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
+   <ol><li>Open the payment page and pay exactly <b>₹${p.p}</b>.</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below and send. Your plan turns on after we verify it.</li></ol>
+   <a class="cta" target="_blank" rel="noopener" href="${esc(window.CFG.payLink)}">Open payment page</a>
+   <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
+   <div class="err" id="payErr" role="alert"></div>
+   <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button">I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
+  $('payClose').onclick=()=>dlg.close();
+  $('paySend').onclick=async()=>{const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
+    $('paySend').disabled=true;try{await FB.sendPayment({plan,payId:id,email:user.email});$('payBody').innerHTML=`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and refresh to see it.</div><button class="cta ghost" id="payClose2" type="button">Close</button>`;$('payClose2').onclick=()=>dlg.close()}
+    catch(e){$('payErr').textContent='Could not send. Please try again.';$('paySend').disabled=false}};
+  dlg.showModal();
+}
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPay(b.dataset.plan));
+
+/* share */
+const base=()=>location.href.split('#')[0].split('?')[0];
 $('shareBtn').onclick=async()=>{
-  const d=getData(),inc=$('incPhotos').checked&&d.photos.length>0;
-  const o={t:d.to,f:d.from,a:d.age,d:d.day,m:d.month,c:d.cake,r:d.reasons,k:d.caption,l:d.letter};
-  if(inc)o.p=(await Promise.all(d.photos.map(tiny))).filter(Boolean);
-  const link=location.href.split('#')[0]+'#s='+await pack(o);
-  $('shareLink').value=link;$('sharebox').hidden=false;
-  $('waLink').href='https://wa.me/?text='+encodeURIComponent('I made a birthday surprise for you: '+link);
-  $('testLink').href=link;
-  $('shareNote').textContent=(!d.photos.length||inc?'':'Photos are not in the link. Tick the box above to include small versions. ')+(link.length>8000?'This link is long. If an app cuts it, send it without photos.':'Link length: '+link.length+' characters.');
+  $('shareErr').textContent='';
+  if(!FB){$('shareErr').textContent='Share links need setup first. Add the Firebase details in index.html (see SETUP.md).';return}
+  if(!user){afterLogin=()=>$('shareBtn').click();doLogin();return}
+  if(!isPro()){$('shareErr').textContent='Pick a plan to create share links. Previewing stays free.';$('pricing').scrollIntoView({behavior:'smooth'});return}
+  const d=getData();$('shareBtn').disabled=true;
+  try{const id=await FB.saveWish({uid:user.uid,occ:d.occ,to:d.to,from:d.from,age:d.age,day:d.day,month:d.month,special:d.special,reasons:d.reasons,photos:d.photos,caption:d.caption,letter:d.letter});
+    const link=base()+'#w='+id;$('shareLink').value=link;$('sharebox').hidden=false;
+    $('waLink').href='https://wa.me/?text='+encodeURIComponent('I made a surprise for you: '+link);$('testLink').href=link;loadMine()}
+  catch(e){$('shareErr').textContent='Could not save. Your plan may have ended, or the connection failed.'}
+  $('shareBtn').disabled=false;
 };
 $('copyLink').onclick=async()=>{const i=$('shareLink');try{await navigator.clipboard.writeText(i.value);$('copyLink').textContent='Copied'}catch(e){i.select();$('copyLink').textContent='Select and copy'}setTimeout(()=>$('copyLink').textContent='Copy link',1800)};
 
-/* ---------- viewer mode (friend opens the link) ---------- */
-function startViewer(o){
-  window.SHARED={to:o.t||'Friend',from:o.f||'Someone who loves you',age:o.a||0,day:o.d||'',month:o.m||'',cake:o.c||'Make a big wish',
-    reasons:(o.r&&o.r.length===5)?o.r:SAMPLE,photos:o.p||[],caption:o.k||'',letter:o.l||DEFAULT_LETTER,hasName:true};
-  document.title='A surprise for '+window.SHARED.to;
-  document.body.classList.add('viewer');document.body.appendChild(holder);holder.classList.add('fs');go(0);
+async function loadMine(){
+  try{const ws=(await FB.myWishes(user.uid)).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0));
+    $('mineList').innerHTML=ws.length?ws.map(w=>`<div class="item"><div><b>${esc((OCC[w.occ]||OCC.custom).n)} for ${esc(w.to)}</b><small>${w.createdMs?new Date(w.createdMs).toLocaleDateString('en-IN'):''}</small></div><div class="btns"><button class="cta sm ghost" data-copy="${w.id}" type="button">Copy link</button><a class="cta sm ghost" target="_blank" rel="noopener" href="${base()}#w=${w.id}">Open</a><button class="link" data-del="${w.id}" type="button">Delete</button></div></div>`).join(''):'<p class="lead">No wishes yet. Create one above.</p>'}
+  catch(e){$('mineList').innerHTML='<p class="err">Could not load your wishes.</p>'}
 }
-const hm=location.hash.match(/^#s=(.+)$/);
-if(hm){unpack(hm[1]).then(startViewer).catch(()=>{load();go(0)})}else{load();go(0)}
+$('mineList').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
+  if(c){const l=base()+'#w='+c.dataset.copy;try{await navigator.clipboard.writeText(l);c.textContent='Copied'}catch(x){}setTimeout(()=>c.textContent='Copy link',1500)}
+  if(d){d.textContent='Deleting…';try{await FB.delWish(d.dataset.del)}catch(x){}loadMine()}});
+async function loadAdmin(){
+  try{const ps=await FB.pendingPayments();
+    $('adminList').innerHTML=ps.length?ps.map(p=>`<div class="item"><div><b>${esc(p.email)} · ${esc((PLANS[p.plan]||{}).n||p.plan)} · ₹${(PLANS[p.plan]||{}).p||'?'}</b><small>Payment ID: ${esc(p.payId)}</small></div><button class="cta sm" data-ok="${p.id}" type="button">Approve</button></div>`).join(''):'<p class="lead">Nothing waiting.</p>';
+    $('adminList')._ps=ps}
+  catch(e){$('adminList').innerHTML='<p class="err">Could not load payments.</p>'}
+}
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p)}catch(x){}loadAdmin()});
+
+/* ---------- start ---------- */
+function startViewer(w){
+  window.SHARED={occ:OCC[w.occ]?w.occ:'custom',to:w.to||'Friend',from:w.from||'Someone who loves you',age:w.age||0,day:w.day||'',month:w.month||'',special:w.special||'',
+    reasons:(w.reasons&&w.reasons.length===5)?w.reasons:SAMPLES.p,photos:w.photos||[],caption:w.caption||'',letter:w.letter||LETTERS.p[0]};
+  occ=window.SHARED.occ;applyOcc();document.title='A surprise for '+window.SHARED.to;go(0);
+}
+const wm=location.hash.match(/^#w=([A-Za-z0-9]{10,40})$/);
+if(wm){
+  document.body.classList.add('viewer');document.body.appendChild(holder);holder.classList.add('fs');
+  stage.innerHTML='<div class="msg">Opening your surprise…</div>';
+}else{applyOcc();load();applyOcc();go(0);renderThumbs()}
+window.onFB=async fb=>{
+  FB=fb;
+  if(wm){
+    try{if(!fb)throw 0;const w=await fb.getWish(wm[1]);if(!w)throw 0;startViewer(w)}
+    catch(e){stage.innerHTML='<div class="msg">This surprise could not be found. Please check the link.</div>'}
+    return}
+  if(!fb){$('setupBanner').hidden=false;paintAuth();return}
+  fb.onUser(onUser);
+};
+</script>
+
+<script type="module">
+const C=window.CFG;let FB=null;
+try{
+  if(C.firebase.apiKey){
+    const V='10.14.1',G='https://www.gstatic.com/firebasejs/'+V+'/';
+    const [{initializeApp},A,S]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+    const app=initializeApp(C.firebase),auth=A.getAuth(app),db=S.getFirestore(app);
+    FB={
+      login:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
+      logout:()=>A.signOut(auth),
+      onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email,name:u.displayName}:null)),
+      getPaidUntil:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));return s.exists()?(s.data().paidUntil||0):0},
+      sendPayment:p=>S.addDoc(S.collection(db,'payments'),{uid:auth.currentUser.uid,email:p.email,plan:p.plan,payId:p.payId,status:'pending',createdAt:Date.now()}),
+      saveWish:async w=>(await S.addDoc(S.collection(db,'wishes'),{...w,createdAt:Date.now()})).id,
+      getWish:async id=>{const s=await S.getDoc(S.doc(db,'wishes',id));return s.exists()?s.data():null},
+      myWishes:async uid=>(await S.getDocs(S.query(S.collection(db,'wishes'),S.where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data(),createdMs:d.data().createdAt})),
+      delWish:id=>S.deleteDoc(S.doc(db,'wishes',id)),
+      pendingPayments:async()=>(await S.getDocs(S.query(S.collection(db,'payments'),S.where('status','==','pending')))).docs.map(d=>({id:d.id,...d.data()})),
+      approve:async p=>{
+        const ref=S.doc(db,'users',p.uid),s=await S.getDoc(ref),now=Date.now(),have=s.exists()?(s.data().paidUntil||0):0;
+        const until=p.plan==='life'?253402300799000:Math.max(now,have)+(p.plan==='year'?366:31)*864e5;
+        await S.setDoc(ref,{paidUntil:until,plan:p.plan,email:p.email},{merge:true});
+        await S.updateDoc(S.doc(db,'payments',p.id),{status:'approved'});
+      }
+    };
+  }
+}catch(e){console.error('Firebase failed to load',e);FB=null}
+(window.onFB||(()=>{}))(FB);
 </script>
 </body>
 </html>
