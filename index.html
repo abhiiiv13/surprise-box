@@ -526,13 +526,13 @@ function paintAuth(){
   $('mineSec').hidden=!user;$('adminSec').hidden=!(user&&window.CFG.admin&&user.email===window.CFG.admin);
 }
 async function doLogin(){if(!FB){$('shareErr').textContent='Login is not set up yet. Add the Firebase details in index.html (see SETUP.md).';return false}
-  try{await FB.login();return true}catch(e){$('shareErr').textContent='Login did not complete. Please try again.';return false}}
+  try{await FB.login();return true}catch(e){$('shareErr').textContent='Login failed ('+(e.code||e.message)+'). Send this text to the site builder.';return false}}
 $('loginBtn').onclick=doLogin;
 $('logoutBtn').onclick=()=>FB&&FB.logout();
 
 async function onUser(u){
   user=u;paidUntil=0;
-  if(u){try{paidUntil=await FB.getPaidUntil(u.uid)}catch(e){}}
+  if(u){try{paidUntil=await FB.getPaidUntil(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
   paintAuth();
   if(u){loadMine();if(!$('adminSec').hidden)loadAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}
 }
@@ -552,7 +552,7 @@ function openPay(plan){
   $('payClose').onclick=()=>dlg.close();
   $('paySend').onclick=async()=>{const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
     $('paySend').disabled=true;try{await FB.sendPayment({plan,payId:id,email:user.email});$('payBody').innerHTML=`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and refresh to see it.</div><button class="cta ghost" id="payClose2" type="button">Close</button>`;$('payClose2').onclick=()=>dlg.close()}
-    catch(e){$('payErr').textContent='Could not send. Please try again.';$('paySend').disabled=false}};
+    catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false}};
   dlg.showModal();
 }
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPay(b.dataset.plan));
@@ -568,7 +568,7 @@ $('shareBtn').onclick=async()=>{
   try{const id=await FB.saveWish({uid:user.uid,occ:d.occ,to:d.to,from:d.from,age:d.age,day:d.day,month:d.month,special:d.special,reasons:d.reasons,photos:d.photos,caption:d.caption,letter:d.letter});
     const link=base()+'#w='+id;$('shareLink').value=link;$('sharebox').hidden=false;
     $('waLink').href='https://wa.me/?text='+encodeURIComponent('I made a surprise for you: '+link);$('testLink').href=link;loadMine()}
-  catch(e){$('shareErr').textContent='Could not save. Your plan may have ended, or the connection failed.'}
+  catch(e){$('shareErr').textContent='Could not save ('+(e.code||e.message)+'). '+(/permission/i.test(e.code||e.message)?'Your plan is not active yet, or the rules do not match.':'Check your connection.')}
   $('shareBtn').disabled=false;
 };
 $('copyLink').onclick=async()=>{const i=$('shareLink');try{await navigator.clipboard.writeText(i.value);$('copyLink').textContent='Copied'}catch(e){i.select();$('copyLink').textContent='Select and copy'}setTimeout(()=>$('copyLink').textContent='Copy link',1800)};
@@ -576,7 +576,7 @@ $('copyLink').onclick=async()=>{const i=$('shareLink');try{await navigator.clipb
 async function loadMine(){
   try{const ws=(await FB.myWishes(user.uid)).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0));
     $('mineList').innerHTML=ws.length?ws.map(w=>`<div class="item"><div><b>${esc((OCC[w.occ]||OCC.custom).n)} for ${esc(w.to)}</b><small>${w.createdMs?new Date(w.createdMs).toLocaleDateString('en-IN'):''}</small></div><div class="btns"><button class="cta sm ghost" data-copy="${w.id}" type="button">Copy link</button><a class="cta sm ghost" target="_blank" rel="noopener" href="${base()}#w=${w.id}">Open</a><button class="link" data-del="${w.id}" type="button">Delete</button></div></div>`).join(''):'<p class="lead">No wishes yet. Create one above.</p>'}
-  catch(e){$('mineList').innerHTML='<p class="err">Could not load your wishes.</p>'}
+  catch(e){$('mineList').innerHTML='<p class="err">Could not load your wishes ('+esc(e.code||e.message)+').</p>'}
 }
 $('mineList').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
   if(c){const l=base()+'#w='+c.dataset.copy;try{await navigator.clipboard.writeText(l);c.textContent='Copied'}catch(x){}setTimeout(()=>c.textContent='Copy link',1500)}
@@ -585,10 +585,11 @@ async function loadAdmin(){
   try{const ps=await FB.pendingPayments();
     $('adminList').innerHTML=ps.length?ps.map(p=>`<div class="item"><div><b>${esc(p.email)} · ${esc((PLANS[p.plan]||{}).n||p.plan)} · ₹${(PLANS[p.plan]||{}).p||'?'}</b><small>Payment ID: ${esc(p.payId)}</small></div><button class="cta sm" data-ok="${p.id}" type="button">Approve</button></div>`).join(''):'<p class="lead">Nothing waiting.</p>';
     $('adminList')._ps=ps}
-  catch(e){$('adminList').innerHTML='<p class="err">Could not load payments.</p>'}
+  catch(e){$('adminList').innerHTML='<p class="err">Could not load payments ('+esc(e.code||e.message)+').</p>'}
 }
-$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p)}catch(x){}loadAdmin()});
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p)}catch(x){alert2(x)}loadAdmin()});
 
+function alert2(x){$('shareErr').textContent='Approve failed ('+(x.code||x.message)+').'}
 /* ---------- start ---------- */
 function startViewer(w){
   window.SHARED={occ:OCC[w.occ]?w.occ:'custom',to:w.to||'Friend',from:w.from||'Someone who loves you',age:w.age||0,day:w.day||'',month:w.month||'',special:w.special||'',
