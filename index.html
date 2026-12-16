@@ -10,6 +10,7 @@
 <script>
 window.CFG={
   payLink:'https://razorpay.me/@abhishekverma6134',
+  payLinks:{month:'',year:'',life:''},   // fixed-amount Razorpay Payment Links: ₹49, ₹99, ₹599
   admin:'',                       // your Google email: you get the Approve panel
   firebase:{apiKey:'AIzaSyAm1cRp_cV6ONMZmOOTK4bKoJIGA2XUrlA',authDomain:'surprise-box-d19f3.firebaseapp.com',projectId:'surprise-box-d19f3',appId:'1:20631647865:web:a94cfa3bf6ff19257146a8'}
 };
@@ -206,6 +207,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
     <div class="brand"><i></i>Surprise Box</div>
     <div class="auth" id="authBox">
       <span class="pill" id="planChip" hidden></span>
+      <button class="link" id="refreshPlan" type="button" hidden>Check plan</button>
       <span id="who" style="font-weight:600" hidden></span>
       <button class="cta sm" id="loginBtn" type="button">Log in with Google</button>
       <button class="link" id="logoutBtn" type="button" hidden>Log out</button>
@@ -517,13 +519,13 @@ function load(){try{const o=JSON.parse(localStorage.getItem('surprisebox2')||'nu
 $('resetAll').onclick=()=>{FIELDS.forEach(k=>$(k).value='');photos=[];renderThumbs();BCOL.forEach((_,i)=>$('rc'+i).textContent='0/80');try{localStorage.removeItem('surprisebox2')}catch(e){}go(0)};
 
 /* ---------- account, plans, sharing ---------- */
-let FB=null,user=null,paidUntil=0,afterLogin=null;
+let FB=null,user=null,paidUntil=0,afterLogin=null,adminOK=false;
 const isPro=()=>paidUntil>Date.now();
 function planText(){if(!user)return '';if(!isPro())return 'Free plan';return paidUntil>=LIFE?'Lifetime':'Pro until '+new Date(paidUntil).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
 function paintAuth(){
   $('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('who').hidden=!user;$('planChip').hidden=!user;
   if(user){$('who').textContent=(user.name||user.email||'').split(' ')[0];$('planChip').textContent=planText();$('planChip').className='pill'+(isPro()?' pro':'')}
-  $('mineSec').hidden=!user;$('adminSec').hidden=!(user&&window.CFG.admin&&user.email===window.CFG.admin);
+  $('mineSec').hidden=!user;$('adminSec').hidden=!(user&&adminOK);$('refreshPlan').hidden=!(user&&!isPro());
 }
 async function doLogin(){if(!FB){$('shareErr').textContent='Login is not set up yet. Add the Firebase details in index.html (see SETUP.md).';return false}
   try{await FB.login();return true}catch(e){$('shareErr').textContent='Login failed ('+(e.code||e.message)+'). Send this text to the site builder.';return false}}
@@ -534,18 +536,22 @@ async function onUser(u){
   user=u;paidUntil=0;
   if(u){try{paidUntil=await FB.getPaidUntil(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
   paintAuth();
-  if(u){loadMine();if(!$('adminSec').hidden)loadAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}
+  if(u){loadMine();tryAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}else{adminOK=false;paintAuth()}
 }
 
+async function tryAdmin(){try{await FB.pendingPayments();adminOK=true}catch(e){adminOK=false}paintAuth();if(adminOK)loadAdmin()}
+async function refreshPlan(){if(!FB||!user)return;try{paidUntil=await FB.getPaidUntil(user.uid);$('shareErr').textContent=''}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}paintAuth()}
+$('refreshPlan').onclick=refreshPlan;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlan()});
 /* pay dialog */
 const dlg=$('payDlg');
 function openPay(plan){
   if(!FB){$('shareErr').textContent='Payments are not set up yet. Add the Firebase details in index.html (see SETUP.md).';return}
   if(!user){afterLogin=()=>openPay(plan);doLogin();return}
-  const p=PLANS[plan];
+  const p=PLANS[plan],fixed=!!(window.CFG.payLinks||{})[plan],link=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
   $('payBody').innerHTML=`<h3>${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
-   <ol><li>Open the payment page and pay exactly <b>₹${p.p}</b>.</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below and send. Your plan turns on after we verify it.</li></ol>
-   <a class="cta" target="_blank" rel="noopener" href="${esc(window.CFG.payLink)}">Open payment page</a>
+   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below and send. Your plan turns on after we verify it.</li></ol>
+   <a class="cta" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
    <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
    <div class="err" id="payErr" role="alert"></div>
    <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button">I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
@@ -587,7 +593,7 @@ async function loadAdmin(){
     $('adminList')._ps=ps}
   catch(e){$('adminList').innerHTML='<p class="err">Could not load payments ('+esc(e.code||e.message)+').</p>'}
 }
-$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p)}catch(x){alert2(x)}loadAdmin()});
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p);$('shareErr').textContent=''}catch(x){alert2(x)}loadAdmin()});
 
 function alert2(x){$('shareErr').textContent='Approve failed ('+(x.code||x.message)+').'}
 /* ---------- start ---------- */
