@@ -12,8 +12,8 @@ const KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
 
 // Prices in paise. Keep these in sync with the site (₹9, ₹49, ₹999).
 const PLANS = {
-  month: { paise: 900, days: 31 },
-  year: { paise: 4900, days: 366 },
+  month: { paise: 900, days: 30 },
+  year: { paise: 4900, days: 365 },
   life: { paise: 99900, days: null },
 };
 const LIFE = 253402300799000;

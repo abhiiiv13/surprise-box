@@ -655,7 +655,7 @@ try{
       pendingPayments:async()=>(await S.getDocs(S.query(S.collection(db,'payments'),S.where('status','==','pending')))).docs.map(d=>({id:d.id,...d.data()})),
       approve:async p=>{
         const ref=S.doc(db,'users',p.uid),s=await S.getDoc(ref),now=Date.now(),have=s.exists()?(s.data().paidUntil||0):0;
-        const until=p.plan==='life'?253402300799000:Math.max(now,have)+(p.plan==='year'?366:31)*864e5;
+        const until=p.plan==='life'?253402300799000:Math.max(now,have)+(p.plan==='year'?365:30)*864e5;
         await S.setDoc(ref,{paidUntil:until,plan:p.plan,email:p.email},{merge:true});
         await S.updateDoc(S.doc(db,'payments',p.id),{status:'approved'});
       }
