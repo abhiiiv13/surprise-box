@@ -551,7 +551,7 @@ function openPay(plan){
   if(!user){afterLogin=()=>openPay(plan);doLogin();return}
   const p=PLANS[plan],fixed=!!(window.CFG.payLinks||{})[plan],link=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
   $('payBody').innerHTML=`<h3>${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
-   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below and send. Your plan turns on after we verify it.</li></ol>
+   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below. We check it with Razorpay and your plan turns on right away.</li></ol>
    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" style="margin-top:4px"><span>I agree to the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a>. I understand that payments are not refundable once my plan is activated.</span></label>
    <a class="cta off" id="payNow" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
    <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
@@ -559,9 +559,21 @@ function openPay(plan){
    <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button" disabled>I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
   $('payClose').onclick=()=>dlg.close();
   $('agree').onchange=()=>{const on=$('agree').checked;$('payNow').classList.toggle('off',!on);$('paySend').disabled=!on};
-  $('paySend').onclick=async()=>{const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
-    $('paySend').disabled=true;try{await FB.sendPayment({plan,payId:id,email:user.email});$('payBody').innerHTML=`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and refresh to see it.</div><button class="cta ghost" id="payClose2" type="button">Close</button>`;$('payClose2').onclick=()=>dlg.close()}
-    catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false}};
+  $('paySend').onclick=async()=>{
+    const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
+    $('paySend').disabled=true;$('payErr').textContent='';$('paySend').textContent='Checking payment…';
+    const done=h=>{$('payBody').innerHTML=h+'<button class="cta ghost" id="payClose2" type="button">Close</button>';$('payClose2').onclick=()=>dlg.close()};
+    if(FB.claimPayment){
+      try{const r=await FB.claimPayment(plan,id);paidUntil=r.paidUntil;paintAuth();$('shareErr').textContent='';
+        done('<h3>Your plan is on</h3><div class="ok">Payment verified. You can create share links now.</div>');return}
+      catch(e){const c=e.code||'';
+        if(!['functions/not-found','functions/internal','functions/unavailable'].includes(c)){
+          $('payErr').textContent=e.message||'Could not verify this payment.';$('paySend').disabled=false;$('paySend').textContent='I have paid';return}}
+    }
+    try{await FB.sendPayment({plan,payId:id,email:user.email});
+      done(`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and tap Check plan.</div>`)}
+    catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false;$('paySend').textContent='I have paid'}
+  };
   dlg.showModal();
 }
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPay(b.dataset.plan));
@@ -628,11 +640,13 @@ try{
     const V='10.14.1',G='https://www.gstatic.com/firebasejs/'+V+'/';
     const [{initializeApp},A,S]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
     const app=initializeApp(C.firebase),auth=A.getAuth(app),db=S.getFirestore(app);
+    let claim=null;try{const F=await import(G+'firebase-functions.js');claim=F.httpsCallable(F.getFunctions(app,'asia-south1'),'claimPayment')}catch(e){console.warn('Functions SDK not loaded',e)}
     FB={
       login:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
       logout:()=>A.signOut(auth),
       onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email,name:u.displayName}:null)),
       getPaidUntil:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));return s.exists()?(s.data().paidUntil||0):0},
+      claimPayment:claim?async(plan,payId)=>(await claim({plan,payId})).data:null,
       sendPayment:p=>S.addDoc(S.collection(db,'payments'),{uid:auth.currentUser.uid,email:p.email,plan:p.plan,payId:p.payId,status:'pending',createdAt:Date.now()}),
       saveWish:async w=>(await S.addDoc(S.collection(db,'wishes'),{...w,createdAt:Date.now()})).id,
       getWish:async id=>{const s=await S.getDoc(S.doc(db,'wishes',id));return s.exists()?s.data():null},

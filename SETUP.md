@@ -45,3 +45,23 @@ Razorpay Checkout + webhook + Firebase Cloud Function lagega (Blaze plan, card c
 ## Policy page
 `policy.html` mein `const CONTACT=''` mein apni support email daalo. Razorpay live karte waqt ye page ka link (`https://abhiiiv13.github.io/surprise-box/policy.html`) Terms/Refund/Contact ke liye dena.
 Payment Links ab ₹9, ₹49 aur ₹999 ke banane hain.
+
+## Auto-activate (Cloud Function) - ek baar ka setup
+Is ke baad customer ka plan Payment ID dalte hi turant on ho jata hai. Approve button ki zaroorat nahi padti.
+
+1. **Blaze plan:** Firebase console → neeche left "Upgrade" / Usage and billing → **Blaze (pay as you go)**. Card chahiye. Chhote use mein bill lagbhag ₹0 rehta hai. Billing alert (jaise ₹100) laga lo.
+2. **Razorpay API keys:** Razorpay Dashboard → Account & Settings → **API Keys → Generate Key** (Live mode). **Key Id** (`rzp_live_...`) aur **Key Secret** milega. Secret sirf ek baar dikhta hai. Ye kisi ko mat bhejna, chat mein bhi nahi, aur GitHub mein bhi nahi.
+3. **Deploy (browser se, laptop zaroori nahi):** https://shell.cloud.google.com kholo (Google Cloud Shell) aur ye chalao:
+```
+git clone https://github.com/abhiiiv13/surprise-box && cd surprise-box
+npm i -g firebase-tools
+firebase login --no-localhost
+firebase functions:secrets:set RAZORPAY_KEY_ID
+firebase functions:secrets:set RAZORPAY_KEY_SECRET
+(cd functions && npm install)
+firebase deploy --only functions
+```
+   Key Id aur Key Secret poochne par yahin paste karo.
+4. Deploy ke baad site par ek ₹9 ka test payment karke Payment ID dalo. "Your plan is on" aana chahiye.
+
+Agar function deploy nahi hai, site purane manual approve tareeke par chalti rehti hai.
