@@ -33,7 +33,7 @@ Ye rules hi payment lock hain. Inke bina koi bhi free mein wishes bana sakta hai
 3. Aap site par login karo (admin email se). **Payments to approve** list dikhegi.
 4. Razorpay dashboard mein wo Payment ID aur amount match karo, phir **Approve** dabao. Plan turant on ho jata hai.
 
-Plan amounts: 1 month ₹49, 1 year ₹99, Lifetime ₹599. Approve karne se pehle amount zarur check karna, kyunki customer galat plan chun ke kam pay kar sakta hai.
+Plan amounts: 1 month ₹9, 1 year ₹49, Lifetime ₹999. Approve karne se pehle amount zarur check karna, kyunki customer galat plan chun ke kam pay kar sakta hai.
 
 ## Baad mein auto-verify chahiye to
 Razorpay Checkout + webhook + Firebase Cloud Function lagega (Blaze plan, card chahiye, usage chhota ho to bill lagbhag zero). Ye alag step hai, jab users badh jayein tab karna.
@@ -41,3 +41,7 @@ Razorpay Checkout + webhook + Firebase Cloud Function lagega (Blaze plan, card c
 ## Dhyan rakhne wali baatein
 - Razorpay ko live karne ke liye KYC (PAN, bank) chahiye. Terms, Refund aur Contact page bhi maangte hain.
 - Photos wish ke saath Firebase mein save hoti hain (har wish ~300 KB tak). Free limit: 1 GB data.
+
+## Policy page
+`policy.html` mein `const CONTACT=''` mein apni support email daalo. Razorpay live karte waqt ye page ka link (`https://abhiiiv13.github.io/surprise-box/policy.html`) Terms/Refund/Contact ke liye dena.
+Payment Links ab ₹9, ₹49 aur ₹999 ke banane hain.

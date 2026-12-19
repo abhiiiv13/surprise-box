@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terms and Refund Policy - Surprise Box</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#FFF5EA;--ink:#2B1631;--muted:#6F5A6C;--card:#fff;--line:#F1DCCB;--accent:#E5345B}
+@media (prefers-color-scheme:dark){:root{--bg:#1B0F24;--ink:#FBEFF3;--muted:#BBA4B7;--card:#27172F;--line:#3E2849;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Figtree',system-ui,sans-serif;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.w{max-width:760px;margin:0 auto;padding:22px 0 60px}
+a{color:var(--accent);font-weight:600}
+h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:-.02em;line-height:1.05;margin:18px 0 6px}
+h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.25rem;margin:30px 0 8px}
+p,li{color:var(--ink)}li{margin-bottom:6px}
+.meta{color:var(--muted);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="w">
+  <a href="./">← Back to Surprise Box</a>
+  <h1>Terms and Refund Policy</h1>
+  <p class="meta">Last updated: 19 December 2026</p>
+
+  <div class="box"><b>In short:</b> Surprise Box is a fun greeting tool. You pay a small amount to create wish links. Once your plan is switched on, the payment is not refundable, except in the few cases listed in section 4. Please read this before you pay.</div>
+
+  <h2>1. What Surprise Box is</h2>
+  <p>Surprise Box is made for fun and entertainment. You can create small interactive wishes for birthdays, festivals and other occasions, and share them as a link. It is not meant for official, legal, medical or business communication.</p>
+
+  <h2>2. Plans and prices</h2>
+  <table>
+    <tr><th>Plan</th><th>Price</th><th>Access</th></tr>
+    <tr><td>1 month</td><td>₹9</td><td>30 days</td></tr>
+    <tr><td>1 year</td><td>₹49</td><td>1 year</td></tr>
+    <tr><td>Lifetime</td><td>₹999</td><td>For as long as Surprise Box is running</td></tr>
+  </table>
+  <p>Previewing and designing a wish is free. A plan is needed only to create share links. Anyone who receives your link can watch it for free.</p>
+  <p>"Lifetime" means for as long as the service runs. It does not mean the lifetime of the person who paid.</p>
+
+  <h2>3. How payment and activation work</h2>
+  <ul>
+    <li>You pay through Razorpay. We never see or store your card, UPI or bank details.</li>
+    <li>After paying, enter your Payment ID on the site. We check it against our Razorpay records and switch your plan on. We try to do this within 24 hours.</li>
+    <li>Pay the exact price of the plan you picked. A payment that does not match a plan may not be activated.</li>
+  </ul>
+
+  <h2>4. Refunds</h2>
+  <p>Our service is digital and access starts as soon as your plan is switched on. So <b>we do not give refunds after your plan is activated</b>, including if you change your mind, no longer need it, or do not use it.</p>
+  <p>We will refund you to the same payment method in these cases:</p>
+  <ul>
+    <li>Money was taken but your plan was not activated within 48 hours of you sending the Payment ID.</li>
+    <li>You were charged twice for the same plan.</li>
+    <li>We could not give you the access you paid for because of a fault on our side.</li>
+  </ul>
+  <p>Approved refunds go back through Razorpay and usually reach your account in 5 to 7 working days.</p>
+
+  <h2>5. Your content</h2>
+  <ul>
+    <li>You are responsible for the names, photos and words you put in a wish. Use only photos you have the right to share.</li>
+    <li>Do not use Surprise Box to harass, threaten, scam or insult anyone, or to share anything illegal. We may remove such wishes and end access without a refund.</li>
+    <li>You can delete your wishes from "My wishes" at any time.</li>
+    <li>Links you already created stay viewable after your plan ends. You need an active plan only to create new ones.</li>
+  </ul>
+
+  <h2>6. Service as is</h2>
+  <p>Surprise Box is provided as a fun service. We work to keep it running, but we cannot promise it will always be available or free of errors. Features and prices for new purchases may change. Changes do not affect a plan you have already paid for.</p>
+
+  <h2>7. Privacy</h2>
+  <ul>
+    <li>When you log in with Google we receive your name and email address.</li>
+    <li>Your wishes, including photos, are stored on Google Firebase so that the link can open for your friend.</li>
+    <li>Payments are handled by Razorpay under its own policies.</li>
+    <li>We do not sell your data.</li>
+  </ul>
+
+  <h2>8. If something goes wrong</h2>
+  <p>Please contact us first and share your Payment ID. We will look into it and fix genuine problems quickly. This policy does not take away any rights you have under Indian law.</p>
+  <div class="box">Contact: <b id="contact">your-email@example.com</b></div>
+
+  <p class="meta">By paying for a plan you confirm that you have read and agree to these terms.</p>
+</div>
+<script>
+const CONTACT='';   // put your support email here, e.g. 'help@yourname.com'
+if(CONTACT)document.getElementById('contact').textContent=CONTACT;
+</script>
+</body>
+</html>

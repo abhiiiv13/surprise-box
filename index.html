@@ -10,7 +10,7 @@
 <script>
 window.CFG={
   payLink:'https://razorpay.me/@abhishekverma6134',
-  payLinks:{month:'',year:'',life:''},   // fixed-amount Razorpay Payment Links: ₹49, ₹99, ₹599
+  payLinks:{month:'',year:'',life:''},   // fixed-amount Razorpay Payment Links: ₹9, ₹49, ₹999
   admin:'',                       // your Google email: you get the Approve panel
   firebase:{apiKey:'AIzaSyAm1cRp_cV6ONMZmOOTK4bKoJIGA2XUrlA',authDomain:'surprise-box-d19f3.firebaseapp.com',projectId:'surprise-box-d19f3',appId:'1:20631647865:web:a94cfa3bf6ff19257146a8'}
 };
@@ -46,6 +46,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .cta.sm{padding:9px 16px;font-size:.92rem}
 .cta.ghost{background:var(--sky);color:var(--ink)}
 .cta[disabled]{opacity:.6;cursor:wait}
+.cta.off{opacity:.45;pointer-events:none}
 .banner{background:#FFF1C9;color:#5A4200;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:.92rem}
 .banner[hidden]{display:none}
 .hero{padding:26px 0 18px;max-width:760px}
@@ -217,17 +218,17 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
 
   <section class="hero">
     <h1>Wish anyone, for <em>every occasion</em>.</h1>
-    <p>Pick an occasion, add names, photos and a letter. Your friend opens a link and plays the surprise full screen. Receivers always watch free.</p>
+    <p>A small, fun way to make someone smile. Pick an occasion, add names, photos and a letter. Your friend opens a link and plays the surprise full screen. Receivers always watch free.</p>
     <div class="occs" id="occChips" role="group" aria-label="Choose an occasion"></div>
   </section>
 
   <section class="blk" id="pricing">
     <h2 class="h">Plans</h2>
-    <p class="lead">Designing and previewing is free. Pay once to create share links. People who receive your link never pay.</p>
+    <p class="lead">Designing and previewing is free. Pay to create share links. People who receive your link never pay. Plans are not refundable once activated. Read the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a> first.</p>
     <div class="plans">
-      <div class="plan"><h3>1 month</h3><div class="price">₹49</div><ul><li>Unlimited wishes for 30 days</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="month" type="button">Choose</button></div>
-      <div class="plan best"><span class="tag">Best for festivals</span><h3>1 year</h3><div class="price">₹99</div><ul><li>Every festival, one payment</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="year" type="button">Choose</button></div>
-      <div class="plan"><h3>Lifetime</h3><div class="price">₹599</div><ul><li>Pay once, use forever</li><li>All occasions, present and future</li><li>Photos and letter</li></ul><button class="cta" data-plan="life" type="button">Choose</button></div>
+      <div class="plan"><h3>1 month</h3><div class="price">₹9</div><ul><li>Unlimited wishes for 30 days</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="month" type="button">Choose</button></div>
+      <div class="plan best"><span class="tag">Best for festivals</span><h3>1 year</h3><div class="price">₹49</div><ul><li>Every festival, one payment</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="year" type="button">Choose</button></div>
+      <div class="plan"><h3>Lifetime</h3><div class="price">₹999</div><ul><li>Pay once, no renewals</li><li>Valid for as long as Surprise Box runs</li><li>Photos and letter</li></ul><button class="cta" data-plan="life" type="button">Choose</button></div>
     </div>
   </section>
 
@@ -318,7 +319,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
     <div class="list" id="adminList"></div>
   </section>
 
-  <footer>Payments are made through Razorpay. A plan turns on after the payment is verified. Questions about a payment: contact the site owner.</footer>
+  <footer>Surprise Box is made for fun and entertainment. Payments are made through Razorpay and a plan turns on after the payment is verified. <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a></footer>
 </div>
 
 <dialog id="payDlg"><div class="dlg" id="payBody"></div></dialog>
@@ -329,7 +330,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BCOL=['#FF4D6D','#8E6BFF','#3DD6A5','#FFC24D','#4DA3FF'];
 const LIFE=253402300799000;
-const PLANS={month:{n:'1 month',p:49},year:{n:'1 year',p:99},life:{n:'Lifetime',p:599}};
+const PLANS={month:{n:'1 month',p:9},year:{n:'1 year',p:49},life:{n:'Lifetime',p:999}};
 
 /* ---------- occasions ---------- */
 const FEST_COLS={diwali:['#FFB300','#FF7A00','#FFD54F','#FF5722','#FFC107']};
@@ -551,11 +552,13 @@ function openPay(plan){
   const p=PLANS[plan],fixed=!!(window.CFG.payLinks||{})[plan],link=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
   $('payBody').innerHTML=`<h3>${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
    <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below and send. Your plan turns on after we verify it.</li></ol>
-   <a class="cta" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
+   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" style="margin-top:4px"><span>I agree to the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a>. I understand that payments are not refundable once my plan is activated.</span></label>
+   <a class="cta off" id="payNow" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
    <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
    <div class="err" id="payErr" role="alert"></div>
-   <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button">I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
+   <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button" disabled>I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
   $('payClose').onclick=()=>dlg.close();
+  $('agree').onchange=()=>{const on=$('agree').checked;$('payNow').classList.toggle('off',!on);$('paySend').disabled=!on};
   $('paySend').onclick=async()=>{const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
     $('paySend').disabled=true;try{await FB.sendPayment({plan,payId:id,email:user.email});$('payBody').innerHTML=`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and refresh to see it.</div><button class="cta ghost" id="payClose2" type="button">Close</button>`;$('payClose2').onclick=()=>dlg.close()}
     catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false}};
