@@ -47,6 +47,19 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .cta.ghost{background:var(--sky);color:var(--ink)}
 .cta[disabled]{opacity:.6;cursor:wait}
 .cta.off{opacity:.45;pointer-events:none}
+.wallet{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
+.wallet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.wallet .big2{font-family:var(--display);font-weight:800;font-size:1.8rem;letter-spacing:-.02em;line-height:1.1}
+.wallet small{color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--warm),var(--accent))}
+.bar.low i{background:#D9822B}
+.bar.out i{background:#B3261E}
+.warn{background:#FFF1C9;color:#5A4200;border-radius:12px;padding:10px 14px;font-weight:600;font-size:.92rem}
+.warn.red{background:#FFE0DC;color:#7A150C}
+.hist{display:grid;gap:6px;font-size:.9rem}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px;flex-wrap:wrap}
+.hist span:last-child{color:var(--muted)}
 .banner{background:#FFF1C9;color:#5A4200;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:.92rem}
 .banner[hidden]{display:none}
 .hero{padding:26px 0 18px;max-width:760px}
@@ -222,9 +235,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
     <div class="occs" id="occChips" role="group" aria-label="Choose an occasion"></div>
   </section>
 
+  <section class="blk" id="walletSec" hidden>
+    <h2 class="h">My plan</h2>
+    <div class="wallet" id="wallet"></div>
+  </section>
+
   <section class="blk" id="pricing">
-    <h2 class="h">Plans</h2>
-    <p class="lead">Designing and previewing is free. Pay to create share links. People who receive your link never pay. Plans are not refundable once activated. Read the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a> first.</p>
+    <h2 class="h" id="plansH">Plans</h2>
+    <p class="lead">Designing and previewing is free. Pay to create share links. People who receive your link never pay. Recharge any time: days left on your plan are never lost, new days are added on top. Plans are not refundable once activated. Read the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a> first.</p>
     <div class="plans">
       <div class="plan"><h3>1 month</h3><div class="price">₹9</div><ul><li>Unlimited wishes for 30 days</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="month" type="button">Choose</button></div>
       <div class="plan best"><span class="tag">Best for festivals</span><h3>1 year</h3><div class="price">₹49</div><ul><li>Every festival, one payment</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="year" type="button">Choose</button></div>
@@ -520,13 +538,36 @@ function load(){try{const o=JSON.parse(localStorage.getItem('surprisebox2')||'nu
 $('resetAll').onclick=()=>{FIELDS.forEach(k=>$(k).value='');photos=[];renderThumbs();BCOL.forEach((_,i)=>$('rc'+i).textContent='0/80');try{localStorage.removeItem('surprisebox2')}catch(e){}go(0)};
 
 /* ---------- account, plans, sharing ---------- */
-let FB=null,user=null,paidUntil=0,afterLogin=null,adminOK=false;
+let FB=null,user=null,paidUntil=0,history=[],afterLogin=null,adminOK=false;
 const isPro=()=>paidUntil>Date.now();
+const DAY=864e5,PLAN_DAYS={month:30,year:365};
+const fmtD=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const daysLeft=()=>paidUntil>=LIFE?Infinity:Math.max(0,Math.ceil((paidUntil-Date.now())/DAY));
+async function readAccount(uid){
+  if(FB.getAccount){const a=await FB.getAccount(uid);paidUntil=a.paidUntil||0;history=a.history||[]}
+  else{paidUntil=await FB.getPaidUntil(uid);history=[]}
+}
+function paintWallet(){
+  $('walletSec').hidden=!user;if(!user)return;
+  const left=daysLeft(),last=history[history.length-1],total=(last&&last.until&&last.at&&last.until<LIFE)?Math.max(1,Math.round((last.until-last.at)/DAY)):30;
+  let head,sub,pct=0,cls='',warn='';
+  if(paidUntil>=LIFE){head='Lifetime plan';sub='Never expires while Surprise Box runs.';pct=100}
+  else if(paidUntil>Date.now()){head=left+(left===1?' day left':' days left');sub='Active until '+fmtD(paidUntil);pct=Math.min(100,left/total*100);
+    if(left<=3){cls='low';warn='<div class="warn">Your plan ends soon. Recharge now so you can keep creating share links. Your remaining days are kept.</div>'}}
+  else if(paidUntil>0){head='Plan ended';sub='Ended on '+fmtD(paidUntil)+'. Links you already made still work.';cls='out';pct=100;warn='<div class="warn red">Recharge to create new share links.</div>'}
+  else{head='No plan yet';sub='Previewing is free. Recharge to create share links.';cls='out';pct=0}
+  const rows=history.slice().reverse().slice(0,8).map(h=>`<div><span>${esc(fmtD(h.at))} · ${esc((PLANS[h.plan]||{n:h.plan}).n)} · ₹${Math.round((h.amount||0)/100)}</span><span>${h.until>=LIFE?'Lifetime':'Valid till '+esc(fmtD(h.until))}</span></div>`).join('');
+  $('wallet').innerHTML=`<div class="top"><div><div class="big2">${head}</div><small>${sub}</small></div><a class="cta" href="#pricing" id="rechargeBtn">Recharge</a></div>
+    <div class="bar ${cls}" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${warn}
+    ${rows?`<div class="spark-h">Recharge history</div><div class="hist">${rows}</div>`:''}`;
+  document.querySelectorAll('[data-plan]').forEach(b=>b.textContent=(paidUntil>0&&paidUntil<LIFE)||isPro()?'Recharge':'Choose');
+  $('plansH').textContent=isPro()?'Recharge':'Plans';
+}
 function planText(){if(!user)return '';if(!isPro())return 'Free plan';return paidUntil>=LIFE?'Lifetime':'Pro until '+new Date(paidUntil).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
 function paintAuth(){
   $('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('who').hidden=!user;$('planChip').hidden=!user;
   if(user){$('who').textContent=(user.name||user.email||'').split(' ')[0];$('planChip').textContent=planText();$('planChip').className='pill'+(isPro()?' pro':'')}
-  $('mineSec').hidden=!user;$('adminSec').hidden=!(user&&adminOK);$('refreshPlan').hidden=!(user&&!isPro());
+  paintWallet();$('mineSec').hidden=!user;$('adminSec').hidden=!(user&&adminOK);$('refreshPlan').hidden=!(user&&!isPro());
 }
 async function doLogin(){if(!FB){$('shareErr').textContent='Login is not set up yet. Add the Firebase details in index.html (see SETUP.md).';return false}
   try{await FB.login();return true}catch(e){$('shareErr').textContent='Login failed ('+(e.code||e.message)+'). Send this text to the site builder.';return false}}
@@ -534,14 +575,14 @@ $('loginBtn').onclick=doLogin;
 $('logoutBtn').onclick=()=>FB&&FB.logout();
 
 async function onUser(u){
-  user=u;paidUntil=0;
-  if(u){try{paidUntil=await FB.getPaidUntil(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
+  user=u;paidUntil=0;history=[];
+  if(u){try{await readAccount(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
   paintAuth();
   if(u){loadMine();tryAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}else{adminOK=false;paintAuth()}
 }
 
 async function tryAdmin(){try{await FB.pendingPayments();adminOK=true}catch(e){adminOK=false}paintAuth();if(adminOK)loadAdmin()}
-async function refreshPlan(){if(!FB||!user)return;try{paidUntil=await FB.getPaidUntil(user.uid);$('shareErr').textContent=''}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}paintAuth()}
+async function refreshPlan(){if(!FB||!user)return;try{await readAccount(user.uid);$('shareErr').textContent=''}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}paintAuth()}
 $('refreshPlan').onclick=refreshPlan;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlan()});
 /* pay dialog */
@@ -550,8 +591,8 @@ function openPay(plan){
   if(!FB){$('shareErr').textContent='Payments are not set up yet. Add the Firebase details in index.html (see SETUP.md).';return}
   if(!user){afterLogin=()=>openPay(plan);doLogin();return}
   const p=PLANS[plan],fixed=!!(window.CFG.payLinks||{})[plan],link=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
-  $('payBody').innerHTML=`<h3>${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
-   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below. We check it with Razorpay and your plan turns on right away.</li></ol>
+  $('payBody').innerHTML=`<h3>${isPro()||paidUntil>0?'Recharge':'Buy'}: ${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
+   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below. We check it with Razorpay and your plan turns on right away.${paidUntil>Date.now()&&paidUntil<LIFE?' Your remaining '+daysLeft()+' days are kept and the new days are added on top.':''}</li></ol>
    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" style="margin-top:4px"><span>I agree to the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a>. I understand that payments are not refundable once my plan is activated.</span></label>
    <a class="cta off" id="payNow" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
    <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
@@ -564,8 +605,8 @@ function openPay(plan){
     $('paySend').disabled=true;$('payErr').textContent='';$('paySend').textContent='Checking payment…';
     const done=h=>{$('payBody').innerHTML=h+'<button class="cta ghost" id="payClose2" type="button">Close</button>';$('payClose2').onclick=()=>dlg.close()};
     if(FB.claimPayment){
-      try{const r=await FB.claimPayment(plan,id);paidUntil=r.paidUntil;paintAuth();$('shareErr').textContent='';
-        done('<h3>Your plan is on</h3><div class="ok">Payment verified. You can create share links now.</div>');return}
+      try{const r=await FB.claimPayment(plan,id);paidUntil=r.paidUntil;try{await readAccount(user.uid)}catch(e){}paintAuth();$('shareErr').textContent='';
+        done('<h3>Recharge done</h3><div class="ok">Payment verified. '+(paidUntil>=LIFE?'Your lifetime plan is on.':'Your plan is active until '+fmtD(paidUntil)+'.')+' You can create share links now.</div>');return}
       catch(e){const c=e.code||'';
         if(!['functions/not-found','functions/internal','functions/unavailable'].includes(c)){
           $('payErr').textContent=e.message||'Could not verify this payment.';$('paySend').disabled=false;$('paySend').textContent='I have paid';return}}
@@ -645,6 +686,7 @@ try{
       login:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
       logout:()=>A.signOut(auth),
       onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email,name:u.displayName}:null)),
+      getAccount:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));const d=s.exists()?s.data():{};return {paidUntil:d.paidUntil||0,history:d.history||[]}},
       getPaidUntil:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));return s.exists()?(s.data().paidUntil||0):0},
       claimPayment:claim?async(plan,payId)=>(await claim({plan,payId})).data:null,
       sendPayment:p=>S.addDoc(S.collection(db,'payments'),{uid:auth.currentUser.uid,email:p.email,plan:p.plan,payId:p.payId,status:'pending',createdAt:Date.now()}),
@@ -656,7 +698,7 @@ try{
       approve:async p=>{
         const ref=S.doc(db,'users',p.uid),s=await S.getDoc(ref),now=Date.now(),have=s.exists()?(s.data().paidUntil||0):0;
         const until=p.plan==='life'?253402300799000:Math.max(now,have)+(p.plan==='year'?365:30)*864e5;
-        await S.setDoc(ref,{paidUntil:until,plan:p.plan,email:p.email},{merge:true});
+        await S.setDoc(ref,{paidUntil:until,plan:p.plan,email:p.email,history:S.arrayUnion({plan:p.plan,amount:({month:900,year:4900,life:99900})[p.plan]||0,at:now,until})},{merge:true});
         await S.updateDoc(S.doc(db,'payments',p.id),{status:'approved'});
       }
     };

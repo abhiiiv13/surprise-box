@@ -3,7 +3,7 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 initializeApp();
 
@@ -70,7 +70,8 @@ exports.claimPayment = onCall(
       const have = u.exists ? u.data().paidUntil || 0 : 0;
       const next = have >= LIFE || P.days === null ? LIFE : Math.max(Date.now(), have) + P.days * 864e5;
       t.set(claimRef, { uid: req.auth.uid, email, plan, amount: p.amount, at: Date.now() });
-      t.set(userRef, { paidUntil: next, plan, email }, { merge: true });
+      const entry = { plan, amount: p.amount, at: Date.now(), until: next };
+      t.set(userRef, { paidUntil: next, plan, email, history: FieldValue.arrayUnion(entry) }, { merge: true });
       return next;
     });
 
