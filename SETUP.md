@@ -80,3 +80,18 @@ firebase deploy --only functions
 2. Admin account se login karo. **Payments to approve** ke upar "Automatic payment check" ka status dikhta hai (ON / OFF / keys galat).
 3. Razorpay keys **Live mode** ki honi chahiye (`rzp_live_...`). `rzp_test_...` se asli payments nahi milte.
 4. Firebase console → Functions → Logs mein function ke asli error dikhte hain.
+
+## Payment links (naya tareeka, purana single-use link band)
+Pehle ke `rzp.io/rzp/...` links Razorpay ke "Payment Links" the, jo sirf EK payment ke liye chalte hain. Ek payment ke baad wo "Already paid" dikhane lagte hain aur dusre log pay nahi kar paate. Ab ye link site khud har khareed ke liye naya banati hai:
+
+1. Customer plan chunke **Pay now** dabata hai. Function Razorpay se uske login (uid) se jooda ek naya link banata hai.
+2. Customer pay karta hai aur Razorpay use apne aap site par wapas bhej deta hai.
+3. Site function se payment verify karwati hai aur plan turant on ho jata hai. Payment ID likhne ki zaroorat nahi.
+4. Link usi Google account se jooda hota hai jisse pay kiya gaya. Dusra account us payment ko claim nahi kar sakta.
+
+Is ke liye function **dobara deploy** karna padega (upar "Function update karne ke baad" dekho). Site `index.html` mein `RETURN_URL` ki jagah function mein `functions/index.js` ke upar `RETURN_URL` hai. Site ka address badle to wahan badalna.
+
+Razorpay account mein **Payment Links** ka feature on hona chahiye (Dashboard → Payment Links dikhna chahiye). Live mode ki keys zaroori hain.
+
+## Pehle se kiye hue payment ko on karna
+Jis Google account se pay kiya tha usse login karo, plan chuno, dialog mein **Already paid? Enter your Payment ID** kholo aur Razorpay Dashboard → Payments se `pay_...` ID paste karo. (7 din se purani payment manual check se on hogi.)

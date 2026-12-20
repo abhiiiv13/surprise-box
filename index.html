@@ -10,7 +10,7 @@
 <script>
 window.CFG={
   payLink:'https://razorpay.me/@abhishekverma6134',
-  payLinks:{month:'https://rzp.io/rzp/krtXSoh',year:'https://rzp.io/rzp/IEDfzd7',life:'https://rzp.io/rzp/A1HsXcCC'},   // fixed-amount Razorpay Payment Links: ₹9, ₹49, ₹999
+  payLinks:{},   // Backup only. A normal Razorpay Payment Link works for ONE payment, so the site now makes a fresh link for every purchase
   admin:'',                       // your Google email: you get the Approve panel
   firebase:{apiKey:'AIzaSyAm1cRp_cV6ONMZmOOTK4bKoJIGA2XUrlA',authDomain:'surprise-box-d19f3.firebaseapp.com',projectId:'surprise-box-d19f3',appId:'1:20631647865:web:a94cfa3bf6ff19257146a8'}
 };
@@ -227,6 +227,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
       <button class="link" id="logoutBtn" type="button" hidden>Log out</button>
     </div>
   </header>
+  <div class="banner" id="retBanner" hidden>Payment received. Log in with the same Google account you paid from to turn your plan on. <button class="link" id="retLogin" type="button">Log in</button></div>
   <div class="banner" id="setupBanner" hidden>Setup pending: Firebase details are not added yet, so login and share links are off. You can still design and preview.</div>
 
   <section class="hero">
@@ -582,7 +583,7 @@ async function onUser(u){
   if(u){try{const last=localStorage.getItem('sb_uid');if(last&&last!==u.uid)wipeDraft();localStorage.setItem('sb_uid',u.uid)}catch(e){}}
   if(u){try{await readAccount(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
   paintAuth();
-  if(u){loadMine();tryAdmin();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}else{adminOK=false;paintAuth()}
+  if(u){loadMine();tryAdmin();if(hasReturn)handleReturn();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}else{adminOK=false;paintAuth();if(hasReturn&&!returnDone)$('retBanner').hidden=false}
 }
 
 async function tryAdmin(){try{await FB.pendingPayments();adminOK=true}catch(e){adminOK=false}paintAuth();if(adminOK)loadAdmin()}
@@ -593,6 +594,7 @@ async function autoStatus(){
   if(!FB)return {ok:false,t:'Login service is not set up'};
   if(!FB.pingAuto)return {ok:false,t:'OFF: the payment-check function is not available (not deployed or SDK failed to load)'};
   try{const r=await FB.pingAuto();
+    if(r.keys==='ok'&&!r.payLinks)return {ok:false,t:'Function is OLD. Deploy again (firebase deploy --only functions) to turn on one-time payment links.'};
     if(r.keys==='ok')return {ok:r.mode!=='test',t:'ON, Razorpay keys valid ('+r.mode+' mode)'+(r.mode==='test'?'. These are TEST keys, real payments will not be found. Use LIVE keys.':'')};
     return {ok:false,t:'Function is deployed but Razorpay keys are '+(r.keys==='unreachable'?'unreachable':'rejected')+'. Re-set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (live keys) and deploy again.'}}
   catch(e){const c=e.code||'';return {ok:false,t:c==='functions/not-found'?'OFF: function is not deployed in region asia-south1':'Could not reach the function ('+(c||e.message)+')'}}
@@ -617,40 +619,72 @@ async function runDiag(){
 $('diagBtn').onclick=runDiag;
 /* pay dialog */
 const dlg=$('payDlg');
+const planGuess=()=>{try{return sessionStorage.getItem('sb_plan')||'month'}catch(e){return 'month'}};
+const showDone=h=>{$('payBody').innerHTML=h+'<button class="cta ghost" id="payClose2" type="button">Close</button>';$('payClose2').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()};
+const okHtml=()=>'<h3>Your plan is on</h3><div class="ok">Payment verified. '+(paidUntil>=LIFE?'Your lifetime plan is on.':'Your plan is active until '+fmtD(paidUntil)+'.')+' You can create share links now.</div>';
+async function applyClaim(r){const got=r.paidUntil;try{await readAccount(user.uid)}catch(e){}paidUntil=Math.max(paidUntil,got);paintAuth();$('shareErr').textContent=''}
+const AUTO_DOWN=['functions/not-found','functions/internal','functions/unavailable'];
+
 function openPay(plan){
   if(!FB){$('shareErr').textContent='Payments are not set up yet. Add the Firebase details in index.html (see SETUP.md).';return}
   if(!user){afterLogin=()=>openPay(plan);doLogin();return}
-  const p=PLANS[plan],fixed=!!(window.CFG.payLinks||{})[plan],link=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
+  const p=PLANS[plan],staticLink=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
+  const keep=paidUntil>Date.now()&&paidUntil<LIFE?' Your remaining '+daysLeft()+' days are kept and the new days are added on top.':'';
   $('payBody').innerHTML=`<h3>${isPro()||paidUntil>0?'Recharge':'Buy'}: ${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
-   <ol><li>${fixed?`Open the payment page. The amount is already <b>₹${p.p}</b>.`:`Open the payment page, type <b>₹${p.p}</b> as the amount and pay. Any other amount will be rejected.`}</li><li>Copy the <b>Payment ID</b> from the receipt (it starts with <b>pay_</b>).</li><li>Paste it below. We check it with Razorpay and your plan turns on right away.${paidUntil>Date.now()&&paidUntil<LIFE?' Your remaining '+daysLeft()+' days are kept and the new days are added on top.':''}</li></ol>
+   <p style="margin:0;color:var(--muted)">You will go to Razorpay to pay <b>₹${p.p}</b>. After paying you come back to this site and your plan turns on by itself.${keep}</p>
    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" style="margin-top:4px"><span>I agree to the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a>. I understand that payments are not refundable once my plan is activated.</span></label>
-   <a class="cta off" id="payNow" target="_blank" rel="noopener" href="${esc(link)}">Pay ₹${p.p} now</a>
-   <label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label>
    <div class="err" id="payErr" role="alert"></div>
-   <div class="actions" style="margin:0"><button class="cta" id="paySend" type="button" disabled>I have paid</button><button class="cta ghost" id="payClose" type="button">Close</button></div>`;
+   <div class="actions" style="margin:0"><button class="cta off" id="payNow" type="button">Pay ₹${p.p} now</button><button class="cta ghost" id="payClose" type="button">Close</button></div>
+   <details><summary style="cursor:pointer;color:var(--muted)">Already paid? Enter your Payment ID</summary><div style="display:grid;gap:10px;margin-top:10px"><label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label><button class="cta ghost" id="paySend" type="button">Verify Payment ID</button></div></details>`;
   $('payClose').onclick=()=>dlg.close();
-  $('agree').onchange=()=>{const on=$('agree').checked;$('payNow').classList.toggle('off',!on);$('paySend').disabled=!on};
+  $('agree').onchange=()=>$('payNow').classList.toggle('off',!$('agree').checked);
+  $('payNow').onclick=async()=>{
+    $('payErr').textContent='';const b=$('payNow'),label=b.textContent;b.classList.add('off');b.textContent='Opening payment page…';
+    const fallback=note=>{window.open(staticLink,'_blank','noopener');$('payErr').textContent=note;b.classList.remove('off');b.textContent=label};
+    if(!FB.createPayLink){fallback('Payment page opened. After paying, paste your Payment ID under "Already paid?".');return}
+    try{const r=await FB.createPayLink(plan);try{sessionStorage.setItem('sb_plan',plan)}catch(e){}location.href=r.url}
+    catch(e){if(AUTO_DOWN.includes(e.code||'')){fallback('Payment page opened. After paying, paste your Payment ID under "Already paid?".')}
+      else{$('payErr').textContent=e.message||'Could not start the payment.';b.classList.remove('off');b.textContent=label}}
+  };
   $('paySend').onclick=async()=>{
     const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
     $('paySend').disabled=true;$('payErr').textContent='';$('paySend').textContent='Checking payment…';
-    const done=h=>{$('payBody').innerHTML=h+'<button class="cta ghost" id="payClose2" type="button">Close</button>';$('payClose2').onclick=()=>dlg.close()};
+    const manual=async()=>{try{await FB.sendPayment({plan,payId:id,email:user.email});
+      showDone(`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and tap Check plan.</div>`)}
+      catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false;$('paySend').textContent='Verify Payment ID'}};
     if(FB.claimPayment){
-      try{const r=await FB.claimPayment(plan,id);const got=r.paidUntil;try{await readAccount(user.uid)}catch(e){}paidUntil=Math.max(paidUntil,got);paintAuth();$('shareErr').textContent='';
-        done('<h3>Recharge done</h3><div class="ok">Payment verified. '+(paidUntil>=LIFE?'Your lifetime plan is on.':'Your plan is active until '+fmtD(paidUntil)+'.')+' You can create share links now.</div>');return}
-      catch(e){const c=e.code||'';
-        if(!['functions/not-found','functions/internal','functions/unavailable'].includes(c)){
-          const msg=e.message||'Could not verify this payment.';
-          $('payErr').innerHTML=esc(msg)+'<br><button class="link" id="payManual" type="button">Send to owner for manual check</button>';
-          $('payManual').onclick=()=>sendManual();
-          $('paySend').disabled=false;$('paySend').textContent='Try again';return}}
+      try{await applyClaim(await FB.claimPayment(plan,id));showDone(okHtml());return}
+      catch(e){if(!AUTO_DOWN.includes(e.code||'')){
+          $('payErr').innerHTML=esc(e.message||'Could not verify this payment.')+'<br><button class="link" id="payManual" type="button">Send to owner for manual check</button>';
+          $('payManual').onclick=manual;$('paySend').disabled=false;$('paySend').textContent='Try again';return}}
     }
-    sendManual();
-    async function sendManual(){try{await FB.sendPayment({plan,payId:id,email:user.email});
-      done(`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and tap Check plan.</div>`)}
-    catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false;$('paySend').textContent='I have paid'}}
+    manual();
   };
   dlg.showModal();
 }
+
+/* ---------- coming back from Razorpay ---------- */
+const QS=new URLSearchParams(location.search);
+const RET={link:QS.get('razorpay_payment_link_id'),pay:QS.get('razorpay_payment_id'),status:QS.get('razorpay_payment_link_status')};
+const hasReturn=!!(RET.link&&RET.status==='paid');
+let returnDone=false;
+const cleanUrl=()=>{try{window.history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
+async function handleReturn(){
+  if(returnDone||!hasReturn)return;returnDone=true;$('retBanner').hidden=true;
+  $('payBody').innerHTML='<h3>Verifying your payment…</h3><p style="margin:0;color:var(--muted)">Please wait a few seconds.</p>';dlg.showModal();
+  const manual=()=>{showDone('<h3>We could not turn your plan on yet</h3><div class="err" id="retWhy" style="margin:8px 0"></div><p style="margin:0 0 10px">Your payment is safe. Send it to the owner and they will switch it on.</p><button class="cta" id="retSend" type="button">Send for manual check</button> ');
+    $('retSend').onclick=async()=>{try{await FB.sendPayment({plan:planGuess(),payId:RET.pay||RET.link,email:user.email});$('retSend').outerHTML='<div class="ok">Sent. Your plan will be switched on after the owner checks it.</div>'}catch(x){$('retWhy').textContent='Could not send ('+(x.code||x.message)+')'}}};
+  if(!FB.claimPayment){cleanUrl();manual();return}
+  for(let i=0;i<5;i++){
+    try{await applyClaim(await FB.claimPayment(null,RET.pay,RET.link));cleanUrl();showDone(okHtml());return}
+    catch(e){const c=e.code||'',m=e.message||'';
+      if(c==='functions/already-exists'){try{await readAccount(user.uid)}catch(x){}paintAuth();cleanUrl();
+        showDone(isPro()?'<h3>Your plan is already on</h3><div class="ok">'+esc(planText())+'</div>':'<h3>Already processed</h3><p>This payment was already used. If your plan is not on, tap "Check my account" at the bottom of the page.</p>');return}
+      if(c==='functions/failed-precondition'&&/not completed/.test(m)&&i<4){await new Promise(r=>setTimeout(r,3000));continue}
+      cleanUrl();manual();$('retWhy').textContent=m||'Unknown error';return}
+  }
+}
+$('retLogin').onclick=doLogin;
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPay(b.dataset.plan));
 
 /* share */
@@ -716,7 +750,7 @@ try{
     const V='10.14.1',G='https://www.gstatic.com/firebasejs/'+V+'/';
     const [{initializeApp},A,S]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
     const app=initializeApp(C.firebase),auth=A.getAuth(app),db=S.getFirestore(app);
-    let claim=null;try{const F=await import(G+'firebase-functions.js');claim=F.httpsCallable(F.getFunctions(app,'asia-south1'),'claimPayment')}catch(e){console.warn('Functions SDK not loaded',e)}
+    let claim=null,createLink=null;try{const F=await import(G+'firebase-functions.js'),fns=F.getFunctions(app,'asia-south1');claim=F.httpsCallable(fns,'claimPayment');createLink=F.httpsCallable(fns,'createPayLink')}catch(e){console.warn('Functions SDK not loaded',e)}
     FB={
       login:()=>{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(auth,g)},
       logout:()=>A.signOut(auth),
@@ -724,7 +758,8 @@ try{
       getAccount:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));const d=s.exists()?s.data():{};return {paidUntil:d.paidUntil||0,history:d.history||[]}},
       getPaidUntil:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));return s.exists()?(s.data().paidUntil||0):0},
       pingAuto:claim?async()=>(await claim({ping:true})).data:null,
-      claimPayment:claim?async(plan,payId)=>(await claim({plan,payId})).data:null,
+      createPayLink:createLink?async plan=>(await createLink({plan})).data:null,
+      claimPayment:claim?async(plan,payId,linkId)=>(await claim({plan,payId,linkId})).data:null,
       sendPayment:p=>S.addDoc(S.collection(db,'payments'),{uid:auth.currentUser.uid,email:p.email,plan:p.plan,payId:p.payId,status:'pending',createdAt:Date.now()}),
       saveWish:async w=>(await S.addDoc(S.collection(db,'wishes'),{...w,createdAt:Date.now()})).id,
       getWish:async id=>{const s=await S.getDoc(S.doc(db,'wishes',id));return s.exists()?s.data():null},
