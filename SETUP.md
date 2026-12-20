@@ -65,3 +65,18 @@ firebase deploy --only functions
 4. Deploy ke baad site par ek ₹9 ka test payment karke Payment ID dalo. "Your plan is on" aana chahiye.
 
 Agar function deploy nahi hai, site purane manual approve tareeke par chalti rehti hai.
+
+## Function update karne ke baad (redeploy)
+Jab bhi `functions/index.js` badle (jaise abhi), Cloud Shell mein ye chalao:
+```
+cd surprise-box && git pull
+(cd functions && npm install)
+firebase deploy --only functions
+```
+(Cloud Shell naya khule to pehle `npm i -g firebase-tools` aur `firebase login --no-localhost` dobara karna pad sakta hai.)
+
+## Kuch kaam na kare to
+1. Site par neeche **Having trouble? Check my account** dabao. Har line ✓ ya ✗ dikhegi, ✗ wali line mein kaaran likha hoga.
+2. Admin account se login karo. **Payments to approve** ke upar "Automatic payment check" ka status dikhta hai (ON / OFF / keys galat).
+3. Razorpay keys **Live mode** ki honi chahiye (`rzp_live_...`). `rzp_test_...` se asli payments nahi milte.
+4. Firebase console → Functions → Logs mein function ke asli error dikhte hain.
