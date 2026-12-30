@@ -6,17 +6,6 @@
 <title>Surprise Box</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap">
 
-<!-- ============ EDIT THIS BLOCK (see SETUP.md) ============ -->
-<script>
-window.CFG={
-  payLink:'https://razorpay.me/@abhishekverma6134',
-  payLinks:{},   // Backup only. A normal Razorpay Payment Link works for ONE payment, so the site now makes a fresh link for every purchase
-  admin:'',                       // your Google email: you get the Approve panel
-  firebase:{apiKey:'AIzaSyAm1cRp_cV6ONMZmOOTK4bKoJIGA2XUrlA',authDomain:'surprise-box-d19f3.firebaseapp.com',projectId:'surprise-box-d19f3',appId:'1:20631647865:web:a94cfa3bf6ff19257146a8'}
-};
-</script>
-<!-- ======================================================== -->
-
 <style>
 /* Layout: header + hero with occasion chips, pricing, builder (form + sticky phone preview), my wishes, admin. */
 :root{
@@ -219,36 +208,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
 <div class="wrap">
   <header class="top">
     <div class="brand"><i></i>Surprise Box</div>
-    <div class="auth" id="authBox">
-      <span class="pill" id="planChip" hidden></span>
-      <button class="link" id="refreshPlan" type="button" hidden>Check plan</button>
-      <span id="who" style="font-weight:600" hidden></span>
-      <button class="cta sm" id="loginBtn" type="button">Log in with Google</button>
-      <button class="link" id="logoutBtn" type="button" hidden>Log out</button>
-    </div>
   </header>
-  <div class="banner" id="retBanner" hidden>Payment received. Log in with the same Google account you paid from to turn your plan on. <button class="link" id="retLogin" type="button">Log in</button></div>
-  <div class="banner" id="setupBanner" hidden>Setup pending: Firebase details are not added yet, so login and share links are off. You can still design and preview.</div>
-
   <section class="hero">
     <h1>Wish anyone, for <em>every occasion</em>.</h1>
-    <p>A small, fun way to make someone smile. Pick an occasion, add names, photos and a letter. Your friend opens a link and plays the surprise full screen. Receivers always watch free.</p>
+    <p>Free and made for fun. Pick an occasion, add names, photos and a letter. Send the link and your friend plays the surprise full screen on their phone.</p>
     <div class="occs" id="occChips" role="group" aria-label="Choose an occasion"></div>
-  </section>
-
-  <section class="blk" id="walletSec" hidden>
-    <h2 class="h">My plan</h2>
-    <div class="wallet" id="wallet"></div>
-  </section>
-
-  <section class="blk" id="pricing">
-    <h2 class="h" id="plansH">Plans</h2>
-    <p class="lead">Designing and previewing is free. Pay to create share links. People who receive your link never pay. Recharge any time: days left on your plan are never lost, new days are added on top. Plans are not refundable once activated. Read the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a> first.</p>
-    <div class="plans">
-      <div class="plan"><h3>1 month</h3><div class="price">₹9</div><ul><li>Unlimited wishes for 30 days</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="month" type="button">Choose</button></div>
-      <div class="plan best"><span class="tag">Best for festivals</span><h3>1 year</h3><div class="price">₹49</div><ul><li>Every festival, one payment</li><li>All occasions</li><li>Photos and letter</li></ul><button class="cta" data-plan="year" type="button">Choose</button></div>
-      <div class="plan"><h3>Lifetime</h3><div class="price">₹999</div><ul><li>Pay once, no renewals</li><li>Valid for as long as Surprise Box runs</li><li>Photos and letter</li></ul><button class="cta" data-plan="life" type="button">Choose</button></div>
-    </div>
   </section>
 
   <section class="builder" id="build">
@@ -305,6 +269,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
         <button class="cta ghost" id="playFull" type="button">Watch full screen</button>
         <button class="cta ghost" id="resetAll" type="button">Start over</button>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:14px"><input type="checkbox" id="incPhotos"> Include small photos in the link (the link gets much longer)</label>
       <div class="share" id="sharebox" hidden>
         <b>Your wish link</b>
         <input type="text" id="shareLink" readonly>
@@ -313,7 +278,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
           <a class="cta sm ghost" id="waLink" target="_blank" rel="noopener" href="#">Send on WhatsApp</a>
           <a class="cta sm ghost" id="testLink" target="_blank" rel="noopener" href="#">Test it</a>
         </div>
-        <p>Anyone with this link can watch it free.</p>
+        <p id="shareNote">Anyone with this link can watch it free.</p>
       </div>
       <p class="err" id="shareErr" role="alert"></p>
     </div>
@@ -327,23 +292,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);f
     </div>
   </section>
 
-  <section class="blk" id="mineSec" hidden>
-    <h2 class="h">My wishes</h2>
-    <div class="list" id="mineList"></div>
-  </section>
-
-  <section class="blk" id="adminSec" hidden>
-    <h2 class="h">Payments to approve</h2>
-    <p class="lead" id="autoStat"></p>
-    <p class="lead">Payments that the automatic check could not verify land here. Check the Payment ID in your Razorpay dashboard, then approve.</p>
-    <div class="list" id="adminList"></div>
-  </section>
-
-  <footer>Surprise Box is made for fun and entertainment. Payments are made through Razorpay and a plan turns on after the payment is verified. <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a> · <button class="link" id="diagBtn" type="button" style="padding:0">Having trouble? Check my account</button></footer>
+  <footer>Surprise Box is free and made for fun. <a href="policy.html" target="_blank" rel="noopener">Terms and Privacy</a></footer>
 </div>
-
-<dialog id="payDlg"><div class="dlg" id="payBody"></div></dialog>
-<dialog id="diagDlg"><div class="dlg" id="diagBody"></div></dialog>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -541,241 +491,43 @@ function load(){try{const o=JSON.parse(localStorage.getItem('surprisebox2')||'nu
 function wipeDraft(){FIELDS.forEach(k=>$(k).value='');photos=[];renderThumbs();BCOL.forEach((_,i)=>$('rc'+i).textContent='0/80');try{localStorage.removeItem('surprisebox2')}catch(e){}$('sharebox').hidden=true;$('shareErr').textContent='';go(0)}
 $('resetAll').onclick=wipeDraft;
 
-/* ---------- account, plans, sharing ---------- */
-let FB=null,user=null,paidUntil=0,history=[],afterLogin=null,adminOK=false;
-const isPro=()=>paidUntil>Date.now();
-const DAY=864e5,PLAN_DAYS={month:30,year:365};
-const fmtD=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-const daysLeft=()=>paidUntil>=LIFE?Infinity:Math.max(0,Math.ceil((paidUntil-Date.now())/DAY));
-async function readAccount(uid){
-  if(FB.getAccount){const a=await FB.getAccount(uid);paidUntil=a.paidUntil||0;history=a.history||[]}
-  else{paidUntil=await FB.getPaidUntil(uid);history=[]}
-}
-function paintWallet(){
-  $('walletSec').hidden=!user;if(!user)return;
-  const left=daysLeft(),last=history[history.length-1],total=(last&&last.until&&last.at&&last.until<LIFE)?Math.max(1,Math.round((last.until-last.at)/DAY)):30;
-  let head,sub,pct=0,cls='',warn='';
-  if(paidUntil>=LIFE){head='Lifetime plan';sub='Never expires while Surprise Box runs.';pct=100}
-  else if(paidUntil>Date.now()){head=left+(left===1?' day left':' days left');sub='Active until '+fmtD(paidUntil);pct=Math.min(100,left/total*100);
-    if(left<=3){cls='low';warn='<div class="warn">Your plan ends soon. Recharge now so you can keep creating share links. Your remaining days are kept.</div>'}}
-  else if(paidUntil>0){head='Plan ended';sub='Ended on '+fmtD(paidUntil)+'. Links you already made still work.';cls='out';pct=100;warn='<div class="warn red">Recharge to create new share links.</div>'}
-  else{head='No plan yet';sub='Previewing is free. Recharge to create share links.';cls='out';pct=0}
-  const rows=history.slice().reverse().slice(0,8).map(h=>`<div><span>${esc(fmtD(h.at))} · ${esc((PLANS[h.plan]||{n:h.plan}).n)} · ₹${Math.round((h.amount||0)/100)}</span><span>${h.until>=LIFE?'Lifetime':'Valid till '+esc(fmtD(h.until))}</span></div>`).join('');
-  $('wallet').innerHTML=`<div class="top"><div><div class="big2">${head}</div><small>${sub}</small></div><a class="cta" href="#pricing" id="rechargeBtn">Recharge</a></div>
-    <div class="bar ${cls}" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${warn}
-    ${rows?`<div class="spark-h">Recharge history</div><div class="hist">${rows}</div>`:''}`;
-  document.querySelectorAll('[data-plan]').forEach(b=>b.textContent=(paidUntil>0&&paidUntil<LIFE)||isPro()?'Recharge':'Choose');
-  $('plansH').textContent=isPro()?'Recharge':'Plans';
-}
-function planText(){if(!user)return '';if(!isPro())return 'Free plan';return paidUntil>=LIFE?'Lifetime':'Pro until '+new Date(paidUntil).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
-function paintAuth(){
-  $('loginBtn').hidden=!!user;$('logoutBtn').hidden=!user;$('who').hidden=!user;$('planChip').hidden=!user;
-  if(user){$('who').textContent=(user.name||user.email||'').split(' ')[0];$('planChip').textContent=planText();$('planChip').className='pill'+(isPro()?' pro':'')}
-  paintWallet();$('mineSec').hidden=!user;$('adminSec').hidden=!(user&&adminOK);$('refreshPlan').hidden=!(user&&!isPro());
-}
-async function doLogin(){if(!FB){$('shareErr').textContent='Login is not set up yet. Add the Firebase details in index.html (see SETUP.md).';return false}
-  try{await FB.login();return true}catch(e){$('shareErr').textContent='Login failed ('+(e.code||e.message)+'). Send this text to the site builder.';return false}}
-$('loginBtn').onclick=doLogin;
-$('logoutBtn').onclick=()=>{if(FB)FB.logout();wipeDraft();try{localStorage.removeItem('sb_uid')}catch(e){}};
-
-async function onUser(u){
-  user=u;paidUntil=0;history=[];
-  if(u){try{const last=localStorage.getItem('sb_uid');if(last&&last!==u.uid)wipeDraft();localStorage.setItem('sb_uid',u.uid)}catch(e){}}
-  if(u){try{await readAccount(u.uid)}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}}
-  paintAuth();
-  if(u){loadMine();tryAdmin();if(hasReturn)handleReturn();if(afterLogin){const f=afterLogin;afterLogin=null;f()}}else{adminOK=false;paintAuth();if(hasReturn&&!returnDone)$('retBanner').hidden=false}
-}
-
-async function tryAdmin(){try{await FB.pendingPayments();adminOK=true}catch(e){adminOK=false}paintAuth();if(adminOK)loadAdmin()}
-async function refreshPlan(){if(!FB||!user)return;try{await readAccount(user.uid);$('shareErr').textContent=''}catch(e){$('shareErr').textContent='Could not read your plan ('+(e.code||e.message)+').'}paintAuth()}
-$('refreshPlan').onclick=refreshPlan;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPlan()});
-async function autoStatus(){
-  if(!FB)return {ok:false,t:'Login service is not set up'};
-  if(!FB.pingAuto)return {ok:false,t:'OFF: the payment-check function is not available (not deployed or SDK failed to load)'};
-  try{const r=await FB.pingAuto();
-    if(r.keys==='ok'&&!r.payLinks)return {ok:false,t:'Function is OLD. Deploy again (firebase deploy --only functions) to turn on one-time payment links.'};
-    if(r.keys==='ok')return {ok:r.mode!=='test',t:'ON, Razorpay keys valid ('+r.mode+' mode)'+(r.mode==='test'?'. These are TEST keys, real payments will not be found. Use LIVE keys.':'')};
-    return {ok:false,t:'Function is deployed but Razorpay keys are '+(r.keys==='unreachable'?'unreachable':'rejected')+'. Re-set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (live keys) and deploy again.'}}
-  catch(e){const c=e.code||'';return {ok:false,t:c==='functions/not-found'?'OFF: function is not deployed in region asia-south1':'Could not reach the function ('+(c||e.message)+')'}}
-}
-const dlgRow=(ok,l,t)=>`<div style="display:flex;gap:10px;align-items:flex-start"><b style="color:${ok?'#0B8A3E':'#B3261E'};min-width:18px">${ok?'✓':'✗'}</b><div><b>${esc(l)}</b><div style="color:var(--muted);font-size:.92rem">${esc(t)}</div></div></div>`;
-async function runDiag(){
-  const dd=$('diagBody');dd.innerHTML='<h3>Checking…</h3>';$('diagDlg').showModal();
-  const rows=[];
-  if(!FB){rows.push(dlgRow(false,'Login service','Not set up. The site owner must add Firebase details.'))}
-  else{
-    rows.push(dlgRow(!!user,'Logged in',user?user.email+' (id '+user.uid.slice(0,6)+'…)':'Not logged in. Log in first.'));
-    if(user){
-      let readOk=true;try{await readAccount(user.uid)}catch(e){readOk=false;rows.push(dlgRow(false,'Reading your plan','Failed ('+(e.code||e.message)+'). The Firestore rules may not be published.'))}
-      if(readOk){rows.push(dlgRow(true,'Reading your plan','OK'));paintAuth();
-        rows.push(dlgRow(isPro(),'Plan',isPro()?planText():(paidUntil>0?'Ended on '+fmtD(paidUntil):'No active plan on this account')))}
-    }
-    const a=await autoStatus();rows.push(dlgRow(a.ok,'Automatic payment check',a.t));
-  }
-  dd.innerHTML='<h3>Account check</h3>'+rows.join('')+'<p style="margin:0;color:var(--muted);font-size:.88rem">If something is red, send a screenshot of this box to the site owner.</p><button class="cta ghost" id="diagClose" type="button">Close</button>';
-  $('diagClose').onclick=()=>$('diagDlg').close();
-}
-$('diagBtn').onclick=runDiag;
-/* pay dialog */
-const dlg=$('payDlg');
-const planGuess=()=>{try{return sessionStorage.getItem('sb_plan')||'month'}catch(e){return 'month'}};
-const showDone=h=>{$('payBody').innerHTML=h+'<button class="cta ghost" id="payClose2" type="button">Close</button>';$('payClose2').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()};
-const okHtml=()=>'<h3>Your plan is on</h3><div class="ok">Payment verified. '+(paidUntil>=LIFE?'Your lifetime plan is on.':'Your plan is active until '+fmtD(paidUntil)+'.')+' You can create share links now.</div>';
-async function applyClaim(r){const got=r.paidUntil;try{await readAccount(user.uid)}catch(e){}paidUntil=Math.max(paidUntil,got);paintAuth();$('shareErr').textContent=''}
-const AUTO_DOWN=['functions/not-found','functions/internal','functions/unavailable'];
-
-function openPay(plan){
-  if(!FB){$('shareErr').textContent='Payments are not set up yet. Add the Firebase details in index.html (see SETUP.md).';return}
-  if(!user){afterLogin=()=>openPay(plan);doLogin();return}
-  const p=PLANS[plan],staticLink=(window.CFG.payLinks||{})[plan]||window.CFG.payLink;
-  const keep=paidUntil>Date.now()&&paidUntil<LIFE?' Your remaining '+daysLeft()+' days are kept and the new days are added on top.':'';
-  $('payBody').innerHTML=`<h3>${isPro()||paidUntil>0?'Recharge':'Buy'}: ${esc(p.n)} plan</h3><div class="amt">₹${p.p}</div>
-   <p style="margin:0;color:var(--muted)">You will go to Razorpay to pay <b>₹${p.p}</b>. After paying you come back to this site and your plan turns on by itself.${keep}</p>
-   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="agree" style="margin-top:4px"><span>I agree to the <a href="policy.html" target="_blank" rel="noopener">Terms and Refund Policy</a>. I understand that payments are not refundable once my plan is activated.</span></label>
-   <div class="err" id="payErr" role="alert"></div>
-   <div class="actions" style="margin:0"><button class="cta off" id="payNow" type="button">Pay ₹${p.p} now</button><button class="cta ghost" id="payClose" type="button">Close</button></div>
-   <details><summary style="cursor:pointer;color:var(--muted)">Already paid? Enter your Payment ID</summary><div style="display:grid;gap:10px;margin-top:10px"><label>Payment ID<input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"></label><button class="cta ghost" id="paySend" type="button">Verify Payment ID</button></div></details>`;
-  $('payClose').onclick=()=>dlg.close();
-  $('agree').onchange=()=>$('payNow').classList.toggle('off',!$('agree').checked);
-  $('payNow').onclick=async()=>{
-    $('payErr').textContent='';const b=$('payNow'),label=b.textContent;b.classList.add('off');b.textContent='Opening payment page…';
-    const fallback=note=>{window.open(staticLink,'_blank','noopener');$('payErr').textContent=note;b.classList.remove('off');b.textContent=label};
-    if(!FB.createPayLink){fallback('Payment page opened. After paying, paste your Payment ID under "Already paid?".');return}
-    try{const r=await FB.createPayLink(plan);try{sessionStorage.setItem('sb_plan',plan)}catch(e){}location.href=r.url}
-    catch(e){if(AUTO_DOWN.includes(e.code||'')){fallback('Payment page opened. After paying, paste your Payment ID under "Already paid?".')}
-      else{$('payErr').textContent=e.message||'Could not start the payment.';b.classList.remove('off');b.textContent=label}}
-  };
-  $('paySend').onclick=async()=>{
-    const id=$('payId').value.trim();if(id.length<8){$('payErr').textContent='Paste the full Payment ID from your receipt.';return}
-    $('paySend').disabled=true;$('payErr').textContent='';$('paySend').textContent='Checking payment…';
-    const manual=async()=>{try{await FB.sendPayment({plan,payId:id,email:user.email});
-      showDone(`<h3>Request received</h3><div class="ok">Thanks. We will verify Payment ID ${esc(id)} and turn on your plan. Come back and tap Check plan.</div>`)}
-      catch(e){$('payErr').textContent='Could not send ('+(e.code||e.message)+').';$('paySend').disabled=false;$('paySend').textContent='Verify Payment ID'}};
-    if(FB.claimPayment){
-      try{await applyClaim(await FB.claimPayment(plan,id));showDone(okHtml());return}
-      catch(e){if(!AUTO_DOWN.includes(e.code||'')){
-          $('payErr').innerHTML=esc(e.message||'Could not verify this payment.')+'<br><button class="link" id="payManual" type="button">Send to owner for manual check</button>';
-          $('payManual').onclick=manual;$('paySend').disabled=false;$('paySend').textContent='Try again';return}}
-    }
-    manual();
-  };
-  dlg.showModal();
-}
-
-/* ---------- coming back from Razorpay ---------- */
-const QS=new URLSearchParams(location.search);
-const RET={link:QS.get('razorpay_payment_link_id'),pay:QS.get('razorpay_payment_id'),status:QS.get('razorpay_payment_link_status')};
-const hasReturn=!!(RET.link&&RET.status==='paid');
-let returnDone=false;
-const cleanUrl=()=>{try{window.history.replaceState(null,'',location.pathname+location.hash)}catch(e){}};
-async function handleReturn(){
-  if(returnDone||!hasReturn)return;returnDone=true;$('retBanner').hidden=true;
-  $('payBody').innerHTML='<h3>Verifying your payment…</h3><p style="margin:0;color:var(--muted)">Please wait a few seconds.</p>';dlg.showModal();
-  const manual=()=>{showDone('<h3>We could not turn your plan on yet</h3><div class="err" id="retWhy" style="margin:8px 0"></div><p style="margin:0 0 10px">Your payment is safe. Send it to the owner and they will switch it on.</p><button class="cta" id="retSend" type="button">Send for manual check</button> ');
-    $('retSend').onclick=async()=>{try{await FB.sendPayment({plan:planGuess(),payId:RET.pay||RET.link,email:user.email});$('retSend').outerHTML='<div class="ok">Sent. Your plan will be switched on after the owner checks it.</div>'}catch(x){$('retWhy').textContent='Could not send ('+(x.code||x.message)+')'}}};
-  if(!FB.claimPayment){cleanUrl();manual();return}
-  for(let i=0;i<5;i++){
-    try{await applyClaim(await FB.claimPayment(null,RET.pay,RET.link));cleanUrl();showDone(okHtml());return}
-    catch(e){const c=e.code||'',m=e.message||'';
-      if(c==='functions/already-exists'){try{await readAccount(user.uid)}catch(x){}paintAuth();cleanUrl();
-        showDone(isPro()?'<h3>Your plan is already on</h3><div class="ok">'+esc(planText())+'</div>':'<h3>Already processed</h3><p>This payment was already used. If your plan is not on, tap "Check my account" at the bottom of the page.</p>');return}
-      if(c==='functions/failed-precondition'&&/not completed/.test(m)&&i<4){await new Promise(r=>setTimeout(r,3000));continue}
-      cleanUrl();manual();$('retWhy').textContent=m||'Unknown error';return}
-  }
-}
-$('retLogin').onclick=doLogin;
-document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openPay(b.dataset.plan));
-
-/* share */
+/* ---------- share link: no login, no server ---------- */
+const b64u={enc:u=>{let t='';u.forEach(b=>t+=String.fromCharCode(b));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}};
+async function pack(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+  if('CompressionStream' in window){const st=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u.enc(new Uint8Array(await new Response(st).arrayBuffer()))}
+  return 'r'+b64u.enc(raw)}
+async function unpack(t){const u=b64u.dec(t.slice(1));
+  if(t[0]==='z'){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(new TextDecoder().decode(await new Response(st).arrayBuffer()))}
+  return JSON.parse(new TextDecoder().decode(u))}
+const tiny=src=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,150/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.5))};im.onerror=()=>res(null);im.src=src});
 const base=()=>location.href.split('#')[0].split('?')[0];
 $('shareBtn').onclick=async()=>{
-  $('shareErr').textContent='';
-  if(!FB){$('shareErr').textContent='Share links need setup first. Add the Firebase details in index.html (see SETUP.md).';return}
-  if(!user){afterLogin=()=>$('shareBtn').click();doLogin();return}
-  if(!isPro()){$('shareErr').textContent='Pick a plan to create share links. Previewing stays free.';$('pricing').scrollIntoView({behavior:'smooth'});return}
-  const d=getData();$('shareBtn').disabled=true;
-  try{const id=await FB.saveWish({uid:user.uid,occ:d.occ,to:d.to,from:d.from,age:d.age,day:d.day,month:d.month,special:d.special,reasons:d.reasons,photos:d.photos,caption:d.caption,letter:d.letter});
-    const link=base()+'#w='+id;$('shareLink').value=link;$('sharebox').hidden=false;
-    $('waLink').href='https://wa.me/?text='+encodeURIComponent('I made a surprise for you: '+link);$('testLink').href=link;loadMine()}
-  catch(e){$('shareErr').textContent='Could not save ('+(e.code||e.message)+'). '+(/permission/i.test(e.code||e.message)?'Your plan is not active yet, or the rules do not match.':'Check your connection.')}
+  $('shareErr').textContent='';const d=getData(),inc=$('incPhotos').checked&&d.photos.length>0;$('shareBtn').disabled=true;
+  try{
+    const o={o:d.occ,t:d.to,f:d.from,a:d.age,d:d.day,m:d.month,s:d.special,r:d.reasons,k:d.caption,l:d.letter};
+    if(inc)o.p=(await Promise.all(d.photos.map(tiny))).filter(Boolean);
+    const link=base()+'#s='+await pack(o);
+    $('shareLink').value=link;$('sharebox').hidden=false;
+    $('waLink').href='https://wa.me/?text='+encodeURIComponent('I made a surprise for you: '+link);$('testLink').href=link;
+    $('shareNote').textContent=(d.photos.length&&!inc?'Photos are not in the link. Tick the box above to include small versions. ':'')+(link.length>8000?'This link is long. If an app cuts it, send it without photos.':'Anyone with this link can watch it free.');
+  }catch(e){$('shareErr').textContent='Could not make the link. Please try again.'}
   $('shareBtn').disabled=false;
 };
 $('copyLink').onclick=async()=>{const i=$('shareLink');try{await navigator.clipboard.writeText(i.value);$('copyLink').textContent='Copied'}catch(e){i.select();$('copyLink').textContent='Select and copy'}setTimeout(()=>$('copyLink').textContent='Copy link',1800)};
 
-async function loadMine(){
-  try{const ws=(await FB.myWishes(user.uid)).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0));
-    $('mineList').innerHTML=ws.length?ws.map(w=>`<div class="item"><div><b>${esc((OCC[w.occ]||OCC.custom).n)} for ${esc(w.to)}</b><small>${w.createdMs?new Date(w.createdMs).toLocaleDateString('en-IN'):''}</small></div><div class="btns"><button class="cta sm ghost" data-copy="${w.id}" type="button">Copy link</button><a class="cta sm ghost" target="_blank" rel="noopener" href="${base()}#w=${w.id}">Open</a><button class="link" data-del="${w.id}" type="button">Delete</button></div></div>`).join(''):'<p class="lead">No wishes yet. Create one above.</p>'}
-  catch(e){$('mineList').innerHTML='<p class="err">Could not load your wishes ('+esc(e.code||e.message)+').</p>'}
-}
-$('mineList').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
-  if(c){const l=base()+'#w='+c.dataset.copy;try{await navigator.clipboard.writeText(l);c.textContent='Copied'}catch(x){}setTimeout(()=>c.textContent='Copy link',1500)}
-  if(d){d.textContent='Deleting…';try{await FB.delWish(d.dataset.del)}catch(x){}loadMine()}});
-async function loadAdmin(){
-  autoStatus().then(a=>{$('autoStat').innerHTML='<b>Automatic payment check:</b> <span style="color:'+(a.ok?'#0B8A3E':'#B3261E')+'">'+esc(a.t)+'</span>'});
-  try{const ps=await FB.pendingPayments();
-    $('adminList').innerHTML=ps.length?ps.map(p=>`<div class="item"><div><b>${esc(p.email)} · ${esc((PLANS[p.plan]||{}).n||p.plan)} · ₹${(PLANS[p.plan]||{}).p||'?'}</b><small>Payment ID: ${esc(p.payId)}</small></div><button class="cta sm" data-ok="${p.id}" type="button">Approve</button></div>`).join(''):'<p class="lead">Nothing waiting.</p>';
-    $('adminList')._ps=ps}
-  catch(e){$('adminList').innerHTML='<p class="err">Could not load payments ('+esc(e.code||e.message)+').</p>'}
-}
-$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const p=($('adminList')._ps||[]).find(x=>x.id===b.dataset.ok);if(!p)return;b.disabled=true;try{await FB.approve(p);$('shareErr').textContent=''}catch(x){alert2(x)}loadAdmin()});
-
-function alert2(x){$('shareErr').textContent='Approve failed ('+(x.code||x.message)+').'}
 /* ---------- start ---------- */
-function startViewer(w){
-  window.SHARED={occ:OCC[w.occ]?w.occ:'custom',to:w.to||'Friend',from:w.from||'Someone who loves you',age:w.age||0,day:w.day||'',month:w.month||'',special:w.special||'',
-    reasons:(w.reasons&&w.reasons.length===5)?w.reasons:SAMPLES.p,photos:w.photos||[],caption:w.caption||'',letter:w.letter||LETTERS.p[0]};
+function startViewer(o){
+  window.SHARED={occ:OCC[o.o]?o.o:'custom',to:o.t||'Friend',from:o.f||'Someone who loves you',age:o.a||0,day:o.d||'',month:o.m||'',special:o.s||'',
+    reasons:(o.r&&o.r.length===5)?o.r:SAMPLES.p,photos:o.p||[],caption:o.k||'',letter:o.l||LETTERS.p[0]};
   occ=window.SHARED.occ;applyOcc();document.title='A surprise for '+window.SHARED.to;go(0);
 }
-const wm=location.hash.match(/^#w=([A-Za-z0-9]{10,40})$/);
-if(wm){
+const sm=location.hash.match(/^#s=(.+)$/);
+if(sm){
   document.body.classList.add('viewer');document.body.appendChild(holder);holder.classList.add('fs');
   stage.innerHTML='<div class="msg">Opening your surprise…</div>';
+  unpack(sm[1]).then(startViewer).catch(()=>{stage.innerHTML='<div class="msg">This surprise could not be opened. Please check the link.</div>'});
 }else{applyOcc();load();applyOcc();go(0);renderThumbs()}
-window.onFB=async fb=>{
-  FB=fb;
-  if(wm){
-    try{if(!fb)throw 0;const w=await fb.getWish(wm[1]);if(!w)throw 0;startViewer(w)}
-    catch(e){stage.innerHTML='<div class="msg">This surprise could not be found. Please check the link.</div>'}
-    return}
-  if(!fb){$('setupBanner').hidden=false;paintAuth();return}
-  fb.onUser(onUser);
-};
-</script>
-
-<script type="module">
-const C=window.CFG;let FB=null;
-try{
-  if(C.firebase.apiKey){
-    const V='10.14.1',G='https://www.gstatic.com/firebasejs/'+V+'/';
-    const [{initializeApp},A,S]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
-    const app=initializeApp(C.firebase),auth=A.getAuth(app),db=S.getFirestore(app);
-    let claim=null,createLink=null;try{const F=await import(G+'firebase-functions.js'),fns=F.getFunctions(app,'asia-south1');claim=F.httpsCallable(fns,'claimPayment');createLink=F.httpsCallable(fns,'createPayLink')}catch(e){console.warn('Functions SDK not loaded',e)}
-    FB={
-      login:()=>{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(auth,g)},
-      logout:()=>A.signOut(auth),
-      onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email,name:u.displayName}:null)),
-      getAccount:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));const d=s.exists()?s.data():{};return {paidUntil:d.paidUntil||0,history:d.history||[]}},
-      getPaidUntil:async uid=>{const s=await S.getDoc(S.doc(db,'users',uid));return s.exists()?(s.data().paidUntil||0):0},
-      pingAuto:claim?async()=>(await claim({ping:true})).data:null,
-      createPayLink:createLink?async plan=>(await createLink({plan})).data:null,
-      claimPayment:claim?async(plan,payId,linkId)=>(await claim({plan,payId,linkId})).data:null,
-      sendPayment:p=>S.addDoc(S.collection(db,'payments'),{uid:auth.currentUser.uid,email:p.email,plan:p.plan,payId:p.payId,status:'pending',createdAt:Date.now()}),
-      saveWish:async w=>(await S.addDoc(S.collection(db,'wishes'),{...w,createdAt:Date.now()})).id,
-      getWish:async id=>{const s=await S.getDoc(S.doc(db,'wishes',id));return s.exists()?s.data():null},
-      myWishes:async uid=>(await S.getDocs(S.query(S.collection(db,'wishes'),S.where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data(),createdMs:d.data().createdAt})),
-      delWish:id=>S.deleteDoc(S.doc(db,'wishes',id)),
-      pendingPayments:async()=>(await S.getDocs(S.query(S.collection(db,'payments'),S.where('status','==','pending')))).docs.map(d=>({id:d.id,...d.data()})),
-      approve:async p=>{
-        const ref=S.doc(db,'users',p.uid),s=await S.getDoc(ref),now=Date.now(),have=s.exists()?(s.data().paidUntil||0):0;
-        const until=p.plan==='life'?253402300799000:Math.max(now,have)+(p.plan==='year'?365:30)*864e5;
-        await S.setDoc(ref,{paidUntil:until,plan:p.plan,email:p.email,history:S.arrayUnion({plan:p.plan,amount:({month:900,year:4900,life:99900})[p.plan]||0,at:now,until})},{merge:true});
-        await S.updateDoc(S.doc(db,'payments',p.id),{status:'approved'});
-      }
-    };
-  }
-}catch(e){console.error('Firebase failed to load',e);FB=null}
-(window.onFB||(()=>{}))(FB);
 </script>
 </body>
 </html>
